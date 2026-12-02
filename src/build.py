@@ -4,10 +4,10 @@ import sys, os
 src, head_p, tail_p, out = sys.argv[1:5]
 rd = lambda p: open(p, encoding="utf-8").read()
 head, tail = rd(head_p), rd(tail_p)
-extra = rd(os.path.join(src, "extra.css"))
+extra = rd(os.path.join(src, "cp.css")) + "\n" + rd(os.path.join(src, "extra.css"))
 SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>\n'
 head = head.replace("</style>", extra + "</style>", 1).replace("</head>", SBJS + "</head>", 1)
-common = rd(os.path.join(src, "00_icons.js")) + "\n" + rd(os.path.join(src, "10_core.js")) + "\n"
+common = rd(os.path.join(src, "00_icons.js")) + "\n" + rd(os.path.join(src, "10_core.js")) + "\n" + rd(os.path.join(src, "15_cp.js")) + "\n"
 
 def page(js_file, title=None, brand=None):
     h = head
