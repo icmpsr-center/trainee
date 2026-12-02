@@ -7,6 +7,12 @@
 .stage iframe{position:relative;z-index:1}
 .md .ib{background:var(--soft)}
 .cert img{border-radius:50%}
+.cme-hero{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin:18px auto 0;max-width:820px;padding:10px 14px;border:1px solid #c9a13b88;border-radius:14px;background:#ffffff14;color:#fff}.cme-hero span{color:#e2e8f0;font-size:13px}.cme-b{background:#c9a13b;color:#0b2a5b!important;font-weight:800;border-radius:8px;padding:2px 8px;font-size:12px!important}
+.cme-steps{display:grid;gap:8px;margin:12px 0}.cme-st{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--s2,#e2e8f0);border-radius:14px;background:var(--card,#fff)}.cme-st .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft,#eef3fb);color:var(--navy2,#123a63);flex:none}.cme-st b{display:block}.cme-st small{color:var(--muted,#64748b)}.cme-st.ok .n{background:var(--ok,#17663f);color:#fff}.cme-st.cur{border-color:var(--gold,#c9a13b);box-shadow:0 0 0 2px #c9a13b33}.cme-st.lock{opacity:.6}
+.cme-act{margin:12px 0;border-style:solid}.cme-act .btn{margin-top:8px}.cme-disc ul{margin:8px 0;padding-inline-start:20px;line-height:1.9}.cme-disc summary{cursor:pointer}
+.cme-lk{border:1px solid var(--s2,#e2e8f0);border-radius:12px;padding:8px 10px;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cme-lk legend{font-weight:700;padding:0 4px}.cme-lk label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:4px 8px;border-radius:10px;background:var(--soft,#eef3fb)}.cme-lk input{width:auto}.cme-lk small{color:var(--muted,#64748b);margin-inline-start:auto}
+.cme-tag{background:#c9a13b;color:#0b2a5b;font-weight:800;border-radius:6px;padding:1px 6px;font-size:11px}
+.cme-fs{border:1px solid #c9a13b;border-radius:14px;padding:10px 14px;margin:14px 0}.cme-fs legend{font-weight:800;padding:0 6px}
 @media print{body.printing>*:not(#modal){display:none!important}body.printing #modal .mb{position:static;background:none;padding:0}body.printing #modal .md{box-shadow:none;max-height:none;padding:0}body.printing #modal .md>.row{display:none!important}}
 /* قالب الحقيبة داخل البوابة */
 .cp-in,.cphost .cp{border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
