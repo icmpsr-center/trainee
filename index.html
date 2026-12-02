@@ -1106,6 +1106,7 @@ function cmeSteps(c,s){ const st=[
    ["play",CT("st3"),`${AR(s.content.done)} من ${AR(s.content.total)} دروس`,s.content.ok],
    ["exam",CT("st4"),s.exam.has?`أعلى نتيجة ${AR(s.exam.best)}٪ · المطلوب ${AR(s.exam.pass)}٪`:"لم يُضف الاختبار بعد",s.exam.ok],
    ["chart",CT("st5"),CT("st5d"),s.survey]];
+  const RL=s.rules||{}; const skip=[RL.req_profile===false,RL.req_ack===false,false,false,RL.req_survey===false]; const st2=st.filter((_,k)=>!skip[k]); st.length=0; st.push(...st2);
   const cur=st.findIndex(x=>!x[3]);
   return `<div class="cme-steps">${st.map(([i,t,d,ok],k)=>`<div class="cme-st ${ok?"ok":k===cur?"cur":"lock"}"><span class="n">${ok?ico("check"):AR(k+1)}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}</div>`; }
 function vCme(cid){

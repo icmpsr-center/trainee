@@ -694,6 +694,24 @@ document.addEventListener("click",async e=>{ const t=e.target.closest("[data-txa
     await busy(t,async()=>{ await q(sb.from("app_settings").upsert({key:"tr_texts",value:v,updated_at:new Date().toISOString()})); TXO=v; TXE=null; toast("حُفظت النصوص والشعار، وتظهر للجميع فوراً","ok"); location.reload(); }); } });
 document.addEventListener("change",async e=>{ const t=e.target; if(t.id!=="txlogo"||!t.files[0]) return; const f=t.files[0]; if(f.size>4*1024*1024){ toast("حجم الشعار أكبر من 4 ميغابايت","bad"); return; }
   try{ const path=`${ME.id}/brand/portal-logo-${Date.now()}.${(f.type.split("/")[1]||"png").replace("jpeg","jpg")}`; await q(sb.storage.from("audio").upload(path,f,{contentType:f.type,upsert:true})); TXE.logo=sb.storage.from("audio").getPublicUrl(path).data.publicUrl; toast("رُفع الشعار؛ اضغط «حفظ النصوص والشعار»","ok"); render(); }catch(err){ toast(errMsg(err),"bad"); } });
+/* معايير الاعتماد: يشدّدها المدير أو يخففها */
+let CMER=null; const CMER0={video_pct:100,reg_video_pct:100,no_seek:true,active_only:true,checks:"all",req_profile:true,req_ack:true,req_survey:true};
+function cmeRulesCard(){ if(!CMER){ q(sb.rpc("tr_cme_rules")).then(r=>{ CMER={...CMER0,...(r||{})}; render(); }).catch(()=>{ CMER={...CMER0}; render(); }); return `<div class="card pad" style="margin-top:14px">${loading()}</div>`; }
+  const R=CMER, sel=(id,v,opts)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${String(v)===String(k)?"selected":""}>${t}</option>`).join("")}</select>`, ck=(id,v,t,d)=>`<label class="row" style="cursor:pointer;gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="${id}" ${v?"checked":""} style="width:20px;height:20px;margin-top:2px"><div><b>${t}</b><p class="xs muted">${d}</p></div></label>`;
+  return `<form id="cmerf" class="card pad" style="margin-top:14px" data-notx><h3>معايير الاعتماد</h3><p class="xs muted">القيم الافتراضية هي الأشد. خفّفها حسب لوائح الجهة المانحة أو طبيعة الدورة، وتُطبَّق فوراً على كل المتدرّبين.</p>
+   <div class="grid g2" style="gap:0 14px"><div><label class="f" for="rvp">مشاهدة فيديو المحاضرة في الدورات المعتمدة</label>${sel("rvp",R.video_pct,[[100,"100٪ (كامل)"],[95,"95٪"],[90,"90٪"],[80,"80٪"]])}</div>
+    <div><label class="f" for="rrp">مشاهدة فيديو المحاضرة في الدورات الاعتيادية</label>${sel("rrp",R.reg_video_pct,[[100,"100٪ (كامل)"],[90,"90٪"],[80,"80٪"],[70,"70٪"],[50,"50٪"]])}</div>
+    <div><label class="f" for="rck">أسئلة التحقق في الجلسات المباشرة المعتمدة</label>${sel("rck",R.checks,[["all","الإجابة عن كل الأسئلة"],["most","الإجابة عن 80٪ منها"],["none","غير مشروطة (للتفاعل فقط)"]])}</div></div>
+   ${ck("rns",R.no_seek,"منع التقديم في فيديو الدورات المعتمدة","عند الإلغاء يستطيع المتدرّب القفز داخل الفيديو، ويبقى شرط وقت المشاهدة.")}
+   ${ck("rao",R.active_only,"احتساب المشاهدة والصفحة نشطة فقط","عند الإلغاء يُحتسب التشغيل ولو كانت الصفحة في الخلفية.")}
+   ${ck("rpf",R.req_profile,"إلزام بيانات الممارس الصحي","الاسم الرباعي ورقم الترخيص والفئة والتخصص قبل إصدار الساعات.")}
+   ${ck("rak",R.req_ack,"إلزام إقرار بيان الاستقلالية قبل بدء الدورة","عند الإلغاء يبقى البيان معروضاً للاطلاع دون زر موافقة إلزامي.")}
+   ${ck("rsv",R.req_survey,"إلزام استبيان تقييم الجودة","عند الإلغاء يصبح الاستبيان اختيارياً ولا يوقف إصدار الشهادة.")}
+   <div class="row" style="margin-top:12px"><button type="button" class="btn ghost sm" data-cmerdef="1">إعادة الأشد (الافتراضي)</button><span class="sp"></span><button class="btn gold">حفظ المعايير</button></div></form>`; }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-cmerdef]"); if(!t) return; e.preventDefault(); CMER={...CMER0}; render(); });
+document.addEventListener("submit",async e=>{ const f=e.target; if(f.id!=="cmerf") return; e.preventDefault(); e.stopImmediatePropagation(); const btn=f.querySelector("button.gold");
+  const v={video_pct:+$("#rvp").value,reg_video_pct:+$("#rrp").value,checks:$("#rck").value,no_seek:$("#rns").checked,active_only:$("#rao").checked,req_profile:$("#rpf").checked,req_ack:$("#rak").checked,req_survey:$("#rsv").checked};
+  await busy(btn,async()=>{ await q(sb.from("app_settings").upsert({key:"cme_rules",value:v,updated_at:new Date().toISOString()})); CMER=v; toast("حُفظت معايير الاعتماد، وتُطبَّق فوراً","ok"); render(); }); },true);
 /* تحكم المدير: تفعيل نظام CME عامّاً، وتحديد المحاضرين المخوّلين بإنشاء دورات بالمسار المعتمد */
 let CMEON=true, CMEOK=false, CMEL=null;
 function vCmeAdmin(){ if(!ADMIN) return empty("lock","للمدير فقط","");
@@ -702,7 +720,7 @@ function vCmeAdmin(){ if(!ADMIN) return empty("lock","للمدير فقط","");
   return `<div class="ph"><div><h1><span class="cme-tag">CME</span> الساعات المعتمدة</h1><p>تحكم في نظام ساعات التعليم الطبي المستمر: تشغيله لكل المنصة، ومن يحق له من المحاضرين إنشاء دورات بالمسار المعتمد.</p></div></div>
   <div class="card pad"><label class="row" style="cursor:pointer;gap:10px"><input type="checkbox" id="cmeglob" ${CMEON?"checked":""} style="width:22px;height:22px"><div><b>تفعيل نظام الساعات المعتمدة (CME) في المنصة</b><p class="xs muted">عند الإيقاف تعمل كل الدورات بالمسار الاعتيادي للمحاضرين والمتدرّبين، وتبقى إعدادات الدورات المعتمدة محفوظة لحين إعادة التفعيل. الساعات المضافة سابقاً تبقى في محافظ المتدرّبين.</p></div></label></div>
   <div class="card pad" style="margin-top:14px;${CMEON?"":"opacity:.55"}"><h3>المحاضرون المخوّلون بالمسار المعتمد</h3><p class="xs muted">المحاضر المخوّل يرى عند إنشاء الدورة خيار «مسار معتمد CME أو مسار اعتيادي» ويضبط إعدادات اعتمادها. غير المخوّل ينشئ دورات اعتيادية فقط. المدير يستطيع دائماً جعل أي دورة معتمدة.</p>
-   <div class="list" style="margin-top:8px">${L.length?L.map(p=>`<label class="li" style="cursor:pointer"><input type="checkbox" data-cmel="${p.id}" ${CMEL.includes(p.id)?"checked":""} style="width:20px;height:20px"><div style="flex:1"><b>${esc(p.full_name||p.email)}</b><span class="xs muted" style="direction:ltr">${esc(p.email||"")}</span></div><span class="tag ${CMEL.includes(p.id)?"t-ok":""}">${CMEL.includes(p.id)?"مخوّل":"اعتيادي فقط"}</span></label>`).join(""):`<p class="muted sm">لا يوجد محاضرون مفعّلون بعد.</p>`}</div></div><div data-notx>${cmeTextsEditor()}</div>`; }
+   <div class="list" style="margin-top:8px">${L.length?L.map(p=>`<label class="li" style="cursor:pointer"><input type="checkbox" data-cmel="${p.id}" ${CMEL.includes(p.id)?"checked":""} style="width:20px;height:20px"><div style="flex:1"><b>${esc(p.full_name||p.email)}</b><span class="xs muted" style="direction:ltr">${esc(p.email||"")}</span></div><span class="tag ${CMEL.includes(p.id)?"t-ok":""}">${CMEL.includes(p.id)?"مخوّل":"اعتيادي فقط"}</span></label>`).join(""):`<p class="muted sm">لا يوجد محاضرون مفعّلون بعد.</p>`}</div></div>${cmeRulesCard()}<div data-notx>${cmeTextsEditor()}</div>`; }
 document.addEventListener("change",async e=>{ const t=e.target;
   if(t.id==="cmeglob"){ const v=t.checked; try{ await q(sb.from("app_settings").upsert({key:"cme_system",value:{on:v},updated_at:new Date().toISOString()})); CMEON=v; toast(v?"فُعّل نظام الساعات المعتمدة":"أُوقف نظام الساعات المعتمدة؛ كل الدورات بالمسار الاعتيادي","ok"); render(); }catch(err){ t.checked=!v; toast(errMsg(err),"bad"); } return; }
   if(t.dataset&&t.dataset.cmel){ const id=t.dataset.cmel, v=t.checked; try{ if(v) await q(sb.from("tr_cme_lecturers").insert({profile_id:id,added_by:ME.id})); else await q(sb.from("tr_cme_lecturers").delete().eq("profile_id",id)); CMEL=v?[...CMEL,id]:CMEL.filter(x=>x!==id); toast(v?"خُوّل المحاضر بالمسار المعتمد":"أصبح المحاضر بالمسار الاعتيادي فقط","ok"); render(); }catch(err){ t.checked=!v; toast(errMsg(err),"bad"); } return; }
@@ -923,7 +941,7 @@ function render(){
   $("#app").innerHTML=shell(r,body,!same); if(same) window.scrollTo(0,y);
   const cb=$("#chatbox"); if(cb) cb.scrollTop=cb.scrollHeight;
 }
-window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h==="grading") SUBS=null; if(h==="messages") THREADS=null; if(h==="orders") ORDERS=null; if(h==="certs") CERTS=null; if(h==="cme") CMEL=null; if(h==="texts") TXE=null; if(h.startsWith("students")) STU={}; render(); });
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h==="grading") SUBS=null; if(h==="messages") THREADS=null; if(h==="orders") ORDERS=null; if(h==="certs") CERTS=null; if(h==="cme"){ CMEL=null; CMER=null; } if(h==="texts") TXE=null; if(h.startsWith("students")) STU={}; render(); });
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
