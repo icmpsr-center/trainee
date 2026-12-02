@@ -1,6 +1,6 @@
 // بوابة المتدرّب — Service Worker
 // الواجهة تُعرض فوراً من الذاكرة ثم تُحدَّث في الخلفية. لا يخزّن أي طلب لقاعدة البيانات.
-const CACHE = "trainee-v1";
+const CACHE = "trainee-v2";
 const FONTS = "trainee-fonts-v1";
 const SHELL = ["./", "./index.html", "./manifest.json", "./img/logo.png", "./icon-192.png", "./icon-512.png"];
 const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

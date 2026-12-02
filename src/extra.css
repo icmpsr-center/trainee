@@ -1,0 +1,10 @@
+/* additions: live data */
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp .8s linear infinite;margin:0 auto;display:inline-block}
+.spin.sm{width:18px;height:18px;border-width:2px;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stage .empty{color:#c9d3ea}.stage .empty h3{color:#fff!important}
+.wm{position:absolute;inset:auto;top:40%;left:30%;display:block;transform:rotate(-14deg);pointer-events:none;font-weight:700;color:#ffffff59;text-shadow:0 0 2px #0006;font-size:14px;letter-spacing:.5px;white-space:nowrap;transition:top 1.2s ease,left 1.2s ease;z-index:3}
+.stage iframe{position:relative;z-index:1}
+.md .ib{background:var(--soft)}
+.cert img{border-radius:50%}
+@media print{body.printing>*:not(#modal){display:none!important}body.printing #modal .mb{position:static;background:none;padding:0}body.printing #modal .md{box-shadow:none;max-height:none;padding:0}body.printing #modal .md>.row{display:none!important}}
