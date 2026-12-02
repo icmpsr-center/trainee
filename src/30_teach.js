@@ -1,4 +1,4 @@
-/* ============ لوحة المحاضر والإدارة (بوابة المتدرّب) ============ */
+/* ============ إدارة بوابة المتدرّب ============ */
 const KINDS=[["video","فيديو","video"],["lecture","محاضرة متحركة من منصة المحاضر","play"],["file","ملف PDF","file"],["quiz","اختبار قصير","exam"],["assignment","واجب","task"],["cards","بطاقات مراجعة","cards"],["live","جلسة مباشرة","live"]];
 const KN=Object.fromEntries(KINDS.map(k=>[k[0],k]));
 const ICONS=["book","pill","heartp","shield","flask","pen","icu","award","users","chart"];
@@ -44,7 +44,7 @@ function nav(){ const n=[["المحتوى",[["courses","grid","الدورات"],
 function shell(route,body,anim){
   return `<header class="top"><div class="in">
    <a class="lg" href="./" aria-label="بوابة المتدرّب"><img src="img/logo.png" alt="شعار ICMPSR"></a>
-   <a class="brand" href="#courses"><b>لوحة المحاضر</b><small>بوابة المتدرّب · قسم التدريب والتعليم المستمر<i>International Center for Medical and Pharmaceutical Studies and Research</i></small></a>
+   <a class="brand" href="#courses"><b>إدارة بوابة المتدرّب</b><small>الدورات والطلاب والدفع والشهادات · قسم التدريب والتعليم المستمر<i>International Center for Medical and Pharmaceutical Studies and Research</i></small></a>
    <div class="acts"><a class="btn ghost sm hide-s" href="./" target="_blank">${ico("eye")}بوابة المتدرّب</a><button class="av" data-act="logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">${esc(initials(PRO.full_name))}</button></div>
   </div></header>
   <div class="shell"><aside class="side" aria-label="القائمة">
@@ -207,13 +207,13 @@ function vCerts(){
 
 /* ---------- auth ---------- */
 function vLogin(){
-  return `<div class="auth"><div class="art"><img src="img/logo.png" alt="شعار ICMPSR"><h1>لوحة <span>المحاضر</span></h1><p style="color:#c9d3ea;max-width:46ch">إدارة الدورات والطلاب والواجبات في بوابة المتدرّب. ادخل بنفس حسابك في منصة المحاضر الذكية.</p></div>
+  return `<div class="auth"><div class="art"><img src="img/logo.png" alt="شعار ICMPSR"><h1>إدارة <span>بوابة المتدرّب</span></h1><p style="color:#c9d3ea;max-width:46ch">إدارة الدورات والطلاب والواجبات في بوابة المتدرّب. ادخل بنفس حسابك في منصة المحاضر الذكية.</p></div>
    <div class="frm"><div class="card pad" style="padding:clamp(18px,3vw,30px)">${MSG?`<div class="box" style="margin-bottom:14px;border-style:solid;border-color:var(--gold);background:var(--goldbg)"><p class="sm">${MSG}</p></div>`:""}<form id="loginf"><h2>تسجيل الدخول</h2><label class="f" for="le">البريد الإلكتروني</label><input type="email" id="le" required style="direction:ltr" autocomplete="username"><label class="f" for="lp">كلمة المرور</label><input type="password" id="lp" required autocomplete="current-password"><button class="btn gold" style="width:100%;margin-top:16px">دخول</button><p class="xs muted" style="margin-top:12px;text-align:center">المتدرّبون: <a href="./" style="color:var(--blue)">بوابة المتدرّب</a></p></form></div></div></div>`;
 }
 
 /* ---------- router ---------- */
 function render(){
-  if(!READY){ $("#app").innerHTML=`<div style="min-height:100vh;display:grid;place-items:center">${loading("جارٍ فتح لوحة المحاضر…")}</div>`; return; }
+  if(!READY){ $("#app").innerHTML=`<div style="min-height:100vh;display:grid;place-items:center">${loading("جارٍ فتح إدارة بوابة المتدرّب…")}</div>`; return; }
   if(!PRO){ $("#app").innerHTML=vLogin(); return; }
   const h=location.hash.slice(1)||"courses"; let m, body, r=h;
   if((m=h.match(/^course-([0-9a-f-]{36})$/))){ r="courses"; body=vCourse(m[1]); }

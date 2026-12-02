@@ -17,6 +17,6 @@ def page(js_file, title=None, brand=None):
 
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page("20_trainee.js"))
 if os.path.exists(os.path.join(src, "30_teach.js")):
-    t = page("30_teach.js", "لوحة المحاضر · بوابة المتدرّب · ICMPSR")
+    t = page("30_teach.js", "إدارة بوابة المتدرّب · ICMPSR")
     open(os.path.join(out, "teach.html"), "w", encoding="utf-8").write(t)
 print("built")
