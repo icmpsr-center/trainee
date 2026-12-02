@@ -801,6 +801,7 @@ function itemForm(it,chapterId){
    <div class="${show(["live"])}"><label class="f" for="ist">موعد الجلسة</label><input type="datetime-local" id="ist" value="${toLocal(it.starts_at)}"></div>
    <div class="${show(["assignment"])}"><label class="f" for="idue">آخر موعد للتسليم</label><input type="datetime-local" id="idue" value="${toLocal(it.due_at)}"></div></div>
    <div class="${show(["video","live"])}"><label class="f" for="ivid">${k==="live"?"رابط تسجيل الجلسة (بعد انتهائها)":"رابط الفيديو"} — YouTube (غير مُدرج) أو Google Drive أو MP4</label><input type="url" id="ivid" value="${esc(x.video_url||"")}" style="direction:ltr"></div>
+   <div class="${show(["live"])}"><p class="xs" style="background:var(--goldbg);border-radius:10px;padding:8px 10px;margin-top:10px">الأسهل: أنشئ الجلسات المباشرة من <a href="https://icmpsr-center.github.io/smart-trainer/#live" target="_blank" rel="noopener"><b>القاعات الذكية</b></a> في منصة المحاضر، واختر هناك الدورة ومسارها (اعتيادية أو معتمدة CME)، فتظهر هنا تلقائياً برابطها وموعدها.</p></div>
    <div class="${show(["live"])}"><label class="f" for="imeet">رابط الجلسة (Meet / Zoom / Teams) — لا يراه إلا المسجّلون</label><input type="url" id="imeet" value="${esc(x.meeting_url||"")}" style="direction:ltr"></div>
    ${cmeLiveFields(it)}
    <div class="${show(["file"])}"><label class="f" for="ifile">رابط الملف (Google Drive أو رابط PDF)</label><input type="url" id="ifile" value="${esc(x.file_url||"")}" style="direction:ltr"></div>
