@@ -19,3 +19,8 @@
 .cphost .cp-stage{position:relative}
 @media(max-width:600px){.cp-met{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.cp-met strong{font-size:1.2rem!important}.cp-hin{justify-content:center}}
 .player.wide{grid-template-columns:minmax(0,1fr)}.player.wide .plist{position:static;max-height:none;border-inline-start:0;border-top:1px solid var(--line)}
+/* الزخارف لا تعترض اللمس (كانت دائرة الواجهة تغطي أزرار «استمر في التعلم» على الهاتف) */
+.hero::after,.cover::after,.auth .art::after,.brand b::after{pointer-events:none}
+.hero>*,.cover>*{position:relative;z-index:1}
+.cover .cat,.cover .hrt{position:absolute;z-index:2}
+.toasts{pointer-events:none}.toast{pointer-events:auto}
