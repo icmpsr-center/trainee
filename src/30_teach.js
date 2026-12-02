@@ -1,5 +1,5 @@
 /* ============ إدارة بوابة المتدرّب ============ */
-const KINDS=[["video","فيديو","video"],["lecture","محاضرة متحركة من منصة المحاضر","play"],["file","ملف PDF","file"],["quiz","اختبار قصير","exam"],["assignment","واجب","task"],["cards","بطاقات مراجعة","cards"],["live","جلسة مباشرة","live"]];
+const KINDS=[["video","فيديو","video"],["lecture","محاضرة متحركة من منصة المحاضر","play"],["file","ملف PDF","file"],["quiz","اختبار قصير","exam"],["assignment","واجب","task"],["cards","بطاقات مراجعة","cards"],["live","جلسة مباشرة","live"],["link","مراجع وروابط","file"]];
 const KN=Object.fromEntries(KINDS.map(k=>[k[0],k]));
 const ICONS=["book","pill","heartp","shield","flask","pen","icu","award","users","chart"];
 const COLORS=["linear-gradient(135deg,#0b2a5b,#2f6db5)","linear-gradient(135deg,#123a63,#0f7a8a)","linear-gradient(135deg,#3b2a7a,#6b46c1)","linear-gradient(135deg,#0f5132,#2f9e6e)","linear-gradient(135deg,#7a2a2a,#c2552d)","linear-gradient(135deg,#5c3d0a,#b8860b)"];
