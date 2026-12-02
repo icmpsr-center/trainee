@@ -205,29 +205,17 @@ function lectureHTML(l){
   const L=LECT[l.id];
   if(L===undefined||L===null) return `<div class="stage">${loading()}</div>`;
   if(L.err) return `<div class="stage"><p style="padding:20px">${esc(L.err)}</p></div>`;
-  if(L.empty) return `<div class="stage">${empty("play","لم تُربط المحاضرة بعد","")}</div>`;
-  const lang=L.cpage&&L.cpage.en&&LEXAM.lang==="en"?"en":"ar";
-  const c0=L.cpage||{title:L.title,subtitle:L.subject||"",pill:L.level||"",metrics:L.duration_min?[{v:String(L.duration_min),t:"دقيقة"}]:[]};
-  const exQ=(L.exam&&L.exam.questions)||[];
-  return `<div id="cpHost" class="cphost">${cpPage(c0,{video:!!(driveOf(L.video_url)||mediaFrame(L.video_url)),exam:exQ.length?{n:exQ.length}:null,lang,field:L.field})}</div>`;
+  if(L.empty||!L.id) return `<div class="stage">${empty("play","لم تُربط المحاضرة بعد","")}</div>`;
+  /* صفحة المحاضرة نفسها من منصة المحاضر: نفس الجلسة، تتبّع الإكمال (القراءة، الفيديو، التدريبات، أسئلة المشاهدة، الامتحان 75٪) ومحرّك الامتحان */
+  return `<div class="lecframe"><iframe id="lecFrame" src="${esc(LECTURE_URL(L.id))}" title="${esc(L.title||l.t)}" allow="autoplay; fullscreen; microphone; clipboard-write" allowfullscreen></iframe></div>`;
 }
+let lecTimer=null;
 function mountLecture(l){
-  const L=LECT[l.id], root=$("#cpHost #cpRoot"); if(!L||!root||root.dataset.mounted) return; root.dataset.mounted="1";
-  const c0=L.cpage||{}; const lang=root.getAttribute("lang");
-  cpBind(root,c0,nl=>{ LEXAM.lang=nl; render(); });
-  root.querySelector(".cp-tr")?.remove();
-  const st=root.querySelector("#cpStage");
-  if(st){ const u=lang==="en"&&L.video_en?L.video_en:L.video_url; const d=driveOf(u); const src=d?`https://drive.google.com/file/d/${d}/preview`:mediaFrame(u);
-    if(src){ st.innerHTML=`<iframe src="${esc(src)}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;border:0" title="${esc(L.title)}"></iframe><div style="position:absolute;top:0;right:0;width:84px;height:72px;z-index:4"></div><div class="wm" id="wm">${esc(S.user.name)} · ${esc(S.user.phone||S.user.email)}</div>`; }
-    const fs=root.querySelector("#pvFs"); if(fs) fs.onclick=()=>(st.requestFullscreen||st.webkitRequestFullscreen)?.call(st); }
-  const box=root.querySelector("#cpExam"); const exQ=(L.exam&&L.exam.questions)||[];
-  if(box&&exQ.length){ const prev=S.quiz[l.id]; const en=lang==="en";
-    const draw=(res,ans)=>{ box.innerHTML=`${prev&&!res?`<p style="text-align:center;margin-bottom:10px"><span class="tag ${prev.s/prev.t>=.75?"t-ok":"t-bad"}">آخر نتيجة: ${AR(prev.s)} من ${AR(prev.t)}</span></p>`:""}<form id="lexf">${exQ.map((x,k)=>{ const opts=(en&&x.options_en)||x.options||[]; const rv=null; return `<div class="box" style="background:#fff;margin-bottom:10px"><b>${AR(k+1)}. ${esc((en&&x.q_en)||x.q)}</b>${opts.map((o,j)=>`<label class="qopt ${rv?(j===+rv.answer?"right":ans&&ans[k]===j?"wrong":""):""}" style="cursor:pointer"><input type="radio" name="lx${k}" value="${j}" ${ans&&ans[k]===j?"checked":""} ${res?"disabled":""} style="width:18px;height:18px"><span>${esc(o)}</span></label>`).join("")}${rv&&(rv.why||rv.why_en)?`<p class="sm muted" style="margin-top:6px">${esc((en&&rv.why_en)||rv.why)}</p>`:""}</div>`; }).join("")}
-      ${res?`<div class="cp-lock" style="padding:18px"><h4>${res.pct>=75?"أحسنت! حققت درجة النجاح في اختبار المحاضرة":"لم تصل إلى 75٪ بعد"}</h4><p>${AR(res.score)} إجابات صحيحة من ${AR(res.total)} — النسبة ${AR(res.pct)}٪</p><p class="xs" style="margin-top:6px">لا تُعرض الإجابات الصحيحة. يكتمل الدرس بعد القراءة والفيديو والتدريبات واجتياز الامتحان بـ 75٪.</p><button type="button" class="btn ghost" data-lexretry>أعد الاختبار</button></div>`:enrolled(l.cid)?`<div class="row" style="justify-content:center"><button class="btn gold">${ico("check")}إرسال الإجابات</button></div><p class="xs muted" style="text-align:center;margin-top:6px">يُصحَّح في الخادم وتظهر لك النتيجة فقط. درجة النجاح 75٪.</p>`:`<p class="sm muted" style="text-align:center">سجّل في الدورة لأداء الاختبار</p>`}</form>`;
-      const f=box.querySelector("#lexf"); f.onsubmit=async ev=>{ ev.preventDefault(); const a=exQ.map((_,k)=>{ const r=f.querySelector(`[name=lx${k}]:checked`); return r?+r.value:null; }); if(a.some(v=>v==null)&&!f.dataset.sure){ f.dataset.sure=1; toast("بقيت أسئلة بلا إجابة. اضغط «إرسال» مرة أخرى للتأكيد","bad"); return; } const b=f.querySelector("button.gold"); await busy(b,async()=>{ const r=await q(sb.rpc("tr_lecture_submit",{item:l.id,answers:a})); LEXAM[l.id]={res:r,ans:a}; draw(r,a); const nc=await refresh(); if(nc) doneModal(l.cid); }); };
-      box.querySelector("[data-lexretry]")?.addEventListener("click",()=>{ delete LEXAM[l.id]; draw(); }); };
-    const sv=LEXAM[l.id]; draw(sv&&sv.res, sv&&sv.ans); }
-  const cb=root.querySelector("#cpCert"); if(cb) cb.innerHTML=`<div class="cp-lock"><div style="font-size:2.2rem">🎓</div><h4>شهادة الدورة من البوابة</h4><p>تصدر الشهادة برقم تحقق بعد إكمال البرنامج كاملاً واعتمادها من مدير المنصة أو المدرّب المخوَّل، وتجدها في «شهاداتي».</p><a class="btn ghost sm" href="#certs">شهاداتي</a></div>`;
+  const f=$("#lecFrame"); if(!f||f.dataset.mounted) return; f.dataset.mounted="1";
+  const fit=()=>{ try{ const d=f.contentDocument; if(!d||!d.body) return; const h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight); if(h>200&&Math.abs(h-f.offsetHeight)>4) f.style.height=h+"px"; }catch(e){} };
+  f.addEventListener("load",()=>{ fit(); try{ new ResizeObserver(fit).observe(f.contentDocument.body); }catch(e){} });
+  clearInterval(lecTimer); const cid=l.cid, lid=l.id;
+  lecTimer=setInterval(async()=>{ const r=route(); if(r.r!=="learn"||r.b!==lid){ clearInterval(lecTimer); return; } fit(); if(document.visibilityState!=="visible"||!S||S.en[cid]?.done.includes(lid)) return; try{ const pr=await q(sb.from("tr_progress").select("item_id").eq("trainee",ME.id).eq("item_id",lid)); if(pr.length){ const nc=await refresh(); toast("أكملت هذه المحاضرة","ok"); if(nc) doneModal(cid); } }catch(e){} },15000);
 }
 function afterRender(){ const {r,a,b}=route(); if(r==="course"){ const root=$("#cpRoot"); if(root&&!root.dataset.mounted){ root.dataset.mounted="1"; cpBind(root,{}); } } if(r==="learn"){ const l=LI[b]||(CI[a]&&CI[a].L[0]); if(l&&l.ty==="m") mountLecture(l); } }
 
