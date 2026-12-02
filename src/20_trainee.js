@@ -255,6 +255,7 @@ function lessonBody(c,l,x){
   if(l.ty==="f"){ const u=x.file_url||""; const fr=mediaFrame(u)||(u?u:null); return fr?`<div class="stage" style="aspect-ratio:4/5;max-height:80vh"><iframe src="${esc(fr)}" style="width:100%;height:100%;border:0;background:#fff" title="${esc(l.t)}"></iframe>${wm}</div>`:`<div class="stage">${empty("file","لم يُرفع الملف بعد","")}</div>`; }
   if(l.ty==="k"){ const cs=(x.cards||[]).filter(k=>k&&(k[0]||k.front)); if(!cs.length) return `<div class="pad" style="background:var(--soft)">${empty("cards","لا توجد بطاقات بعد","")}</div>`; const cd=cs[cardIx%cs.length]; const f=cd[0]||cd.front, b=cd[1]||cd.back; return `<div class="pad" style="background:var(--soft)"><div class="flash ${cardFlip?"fl":""}" data-flip tabindex="0" role="button" aria-label="اقلب البطاقة"><div class="fi"><div class="fa">${esc(f)}</div><div class="fb">${esc(b)}</div></div></div><div class="row" style="margin-top:12px"><span class="muted sm">بطاقة ${AR(cardIx%cs.length+1)} من ${AR(cs.length)} · اضغط البطاقة لقلبها</span><span class="sp"></span><button class="btn ghost sm" data-card="again">راجعها لاحقاً</button><button class="btn sm" data-card="know">عرفتها</button></div></div>`; }
   if(l.ty==="q") return `<div class="pad" style="background:var(--soft)" id="quizbox">${quizHtml(c,l)}</div>`;
+  if(l.ty==="l"&&c.cme&&l.at&&enrolled(c.id)) return `<div class="stage" style="display:grid;place-items:center;text-align:center;padding:24px"><div><span class="cme-tag">CME</span><h2 style="margin-top:8px">${esc(l.t)}</h2><p class="sm" style="margin:6px 0 14px">${fmtDT(l.at)} · ${AR(l.len)} دقيقة. في الدورة المعتمدة يُحتسب حضورك من صفحة الحضور مع أسئلة تحقق أثناء البث.</p><a class="btn gold" href="#attend-${l.id}">${ico("video")}صفحة الحضور والبث</a></div></div>`;
   if(l.ty==="l"){ if(!l.at) return `<div class="stage">${empty("video","لم يُحدَّد موعد الجلسة بعد","")}</div>`; const st=liveState(l); return `<div class="stage" style="background:radial-gradient(500px 260px at 70% 20%,#244f9e,transparent),#06132e"><div style="text-align:center;padding:20px">${ico("video")}<h2 style="color:#fff;margin-top:6px">${esc(l.t)}</h2><p style="color:#c9d3ea" class="sm">${fmtDT(l.at)} · ${AR(l.len)} دقيقة</p>${st==="now"?`<p style="margin:10px 0"><span class="tag t-bad">● مباشر الآن</span></p><button class="btn ok" data-join="${l.id}">${ico("video")}انضم الآن</button>`:st==="soon"?`<p style="color:#c9d3ea;margin-top:12px" class="sm">تبدأ بعد</p><p class="cd" style="font-size:30px;color:var(--gold)" data-cd="${l.at}">${left(l.at-NOW())}</p><p class="xs" style="color:#c9d3ea">يظهر زر الانضمام وقت الجلسة</p>`:`<p style="margin:10px 0"><span class="tag t-blue">انتهت الجلسة</span></p>${x.video_url?`<button class="btn gold" data-rec="${l.id}">${ico("play")}شاهد التسجيل</button>`:`<p class="xs" style="color:#c9d3ea">يُضاف التسجيل هنا عند رفعه</p>`}`}</div></div>`; }
   if(l.ty==="a"){ const sub=S.subs[l.id]; return `<div class="pad" style="background:var(--soft)"><span class="tag ${sub?(sub.grade!=null?"t-ok":"t-blue"):l.due&&l.due<NOW()?"t-bad":"t-warn"}">${sub?(sub.grade!=null?`مُقيَّم: ${AR(sub.grade)} من ${AR(sub.of)}`:"تم التسليم · بانتظار التقييم"):l.due?(l.due<NOW()?"انتهى الموعد":"آخر موعد: "+fmtDT(l.due)):"بدون موعد نهائي"}</span>
    <h3 style="margin-top:10px">نص الواجب</h3><p style="margin-top:6px;white-space:pre-wrap">${esc(x.body||"")}</p>
@@ -549,7 +550,7 @@ function vCme(cid){
   return `<a class="sm" style="color:var(--blue)" href="#course-${cid}">→ صفحة الدورة</a>
   <div class="ph" style="margin-top:8px"><div><h1>مسار الساعات المعتمدة</h1><p>${esc(c.t)} · ${hrs(s.hours)} CME${s.body?" · "+esc(s.body):""}${s.ref?" · رقم الاعتماد "+esc(s.ref):""}</p></div></div>
   ${s.expired?`<div class="box" style="border-color:var(--bad);margin-bottom:12px"><p class="sm">انتهت صلاحية اعتماد هذه الدورة في ${fmtD(s.until)}. تواصل مع إدارة المركز قبل المتابعة.</p></div>`:""}
-  ${cmeSteps(c,s)}${act}
+  ${s.deadline&&!s.survey?`<div class="box" style="margin-bottom:10px;border-style:solid;border-color:var(--gold)"><p class="sm">${new Date(s.deadline)<new Date()?"انتهت مهلة التقييم بعد الجلسة المباشرة في ":"مهلة الاختبار البعدي واستبيان التقييم تنتهي في "}${fmtDT(s.deadline)}.</p></div>`:""}${cmeSteps(c,s)}${act}
   <details class="card pad cme-disc"${s.ack?"":" open"}><summary><b>${esc(CT("stmt_title"))}</b> <small class="muted">${esc(CT("stmt_sub"))}</small></summary>
    <p>${esc(CT("stmt_intro"))}</p>
    <ul><li><b>${esc(CT("fund_label"))}</b> ${fund}</li><li><b>${esc(CT("coi_label"))}</b> ${esc(CT("coi_head"))}<ul>${coi}</ul></li><li><b>${esc(CT("priv_label"))}</b> ${esc(CT("privacy"))}</li></ul>
@@ -597,6 +598,34 @@ document.addEventListener("submit",async e=>{ const f=e.target; if(f.id!=="cmepf
     if(!a.q1||!a.q2||!a.q3||!a.q4||!a.q5){ toast("أجب عن كل أسئلة التقييم","bad"); return; }
     await busy(btn,async()=>{ CMEST[cid]=await q(sb.rpc("tr_cme_survey_submit",{c:cid,a})); await refresh(); toast("شكراً لتقييمك","ok"); }); return; }
 },true);
+/* ============ الجلسة المباشرة في الدورة المعتمدة: صفحة الحضور (نبض كل 30 ثانية + أسئلة تحقق عشوائية) ============ */
+let LV=null;
+const mm=s=>{ s=Math.max(0,Math.round(+s||0)); return AR(Math.floor(s/60))+" د"+(s%60?" "+AR(s%60)+" ث":""); };
+async function liveTick(){ const r=route(); if(!LV||r.r!=="attend"||r.a!==LV.id) return;
+  try{ LV.ev=await q(sb.rpc("tr_live_beat",{p_item:LV.id})); LV.err=null; }catch(e){ LV.err=errMsg(e); }
+  await livePoll(true); render(); }
+async function livePoll(silent){ const r=route(); if(!LV||r.r!=="attend"||r.a!==LV.id) return; let p=[]; try{ p=await q(sb.rpc("tr_live_pending",{p_item:LV.id})); }catch(e){}
+  const k=(p||[]).find(x=>!LV.shown.has(x.id)); if(k){ LV.shown.add(k.id); liveCheck(k); } }
+function liveCheck(k){ try{ navigator.vibrate&&navigator.vibrate([250,120,250]); const a=new (window.AudioContext||window.webkitAudioContext)(), o=a.createOscillator(); o.connect(a.destination); o.frequency.value=880; o.start(); setTimeout(()=>{ o.stop(); a.close(); },400); }catch(e){}
+  const t0=document.title; let n=0; const fl=setInterval(()=>{ document.title=(n++%2?"🔔 سؤال تحقق":t0); if(n>12){ clearInterval(fl); document.title=t0; } },800);
+  modal(`<div style="text-align:center"><span class="cme-tag">سؤال تحقق من الحضور</span><h2 style="margin-top:10px">${esc(k.q)}</h2><p class="xs muted">أجب خلال ٣ دقائق ليُحتسب حضورك.</p><div class="grid" style="gap:8px;margin-top:12px">${(k.options||[]).map((o,i)=>`<button class="btn ${i?"ghost":"gold"}" data-lans="${k.id}:${i}">${esc(o)}</button>`).join("")}</div></div>`); }
+function vAttend(id){ const l=LI[id]; if(!l) return empty("info","الجلسة غير موجودة",""); const c=CI[l.cid];
+  if(!c.cme){ location.hash="#learn-"+c.id+"-"+id; return ""; }
+  if(!enrolled(c.id)) return empty("lock","سجّل في الدورة أولاً","");
+  if(!LV||LV.id!==id){ LV={id,ev:null,shown:new Set()}; liveTick(); return loading(); }
+  const e=LV.ev||{}, st=liveState(l), pct=e.need?Math.min(100,Math.round((e.secs||0)/e.need*100)):0;
+  return `<a class="sm" style="color:var(--blue)" href="#cme-${c.id}">→ مسار الساعات المعتمدة</a>
+  <div class="ph" style="margin-top:8px"><div><h1>${esc(l.t)}</h1><p>${esc(c.t)} · ${fmtDT(l.at)} · ${AR(l.len)} دقيقة</p></div>${st==="now"?`<span class="tag t-bad">● مباشر الآن</span>`:st==="soon"?`<span class="tag t-blue">لم تبدأ بعد</span>`:`<span class="tag">انتهت</span>`}</div>
+  ${LV.err?`<div class="box" style="border-color:var(--bad);margin-bottom:12px"><p class="sm">${esc(LV.err)}</p></div>`:""}
+  <div class="card pad"><div class="row" style="flex-wrap:wrap;gap:10px"><button class="btn gold" data-golive="${id}" ${st==="past"?"disabled":""}>${ico("video")}افتح البث المباشر</button><span class="sm muted" style="flex:1;min-width:220px">افتح البث في تطبيق Zoom أو Meet، <b>وأبقِ هذه الصفحة مفتوحة</b> طوال الجلسة: منها يُحتسب حضورك وتظهر أسئلة التحقق.</span></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card pad"><b>دقائق الحضور الصافية</b><div class="bar" style="margin:10px 0"><i style="width:${pct}%"></i></div><p class="sm">${mm(e.secs)} من ${mm(e.need)} مطلوبة (${AR(e.pct||80)}٪ من ${AR(e.net_min||l.len)} دقيقة علمية)</p></div>
+   <div class="card pad"><b>أسئلة التحقق</b><p class="sm" style="margin-top:10px">أجبت عن ${AR(e.answered||0)} من ${AR(e.checks_due||0)} سؤالاً ظهر حتى الآن. تظهر الأسئلة في أوقات عشوائية أثناء البث.</p></div></div>
+  <div class="box" style="margin-top:14px;border-style:solid;${e.ended?(e.done?"border-color:var(--ok);background:var(--okb)":"border-color:var(--bad)"):""}"><p class="sm">${!e.ended?"يُحدَّث حضورك تلقائياً كل ٣٠ ثانية.":e.done?`✔ استوفيت شرط الحضور. أكمل الاختبار البعدي واستبيان التقييم قبل ${fmtDT(e.deadline)} من <a href="#cme-${c.id}">مسار الساعات المعتمدة</a>.`:"لم يُستوفَ شرط الحضور لهذه الجلسة (نسبة الحضور أو أسئلة التحقق)، فلا تُحتسب ساعاتها."}</p></div>`; }
+setInterval(()=>{ liveTick(); },30000);
+setInterval(()=>{ livePoll(); },15000);
+document.addEventListener("click",async e=>{ const t=e.target.closest("[data-lans],[data-golive]"); if(!t) return; const d=t.dataset;
+  if(d.golive){ const x=CONTENT[d.golive]||await q(sb.from("tr_item_content").select("*").eq("item_id",d.golive).maybeSingle()).catch(()=>null)||{}; CONTENT[d.golive]=x; if(!x.meeting_url){ toast("لم يُضف رابط الجلسة بعد. تواصل مع المدرب","bad"); return; } window.open(x.meeting_url,"_blank","noopener"); liveTick(); return; }
+  if(d.lans){ const [k,i]=d.lans.split(":"); await busy(t,async()=>{ LV.ev=await q(sb.rpc("tr_live_answer",{p_check:+k,p_answer:+i})); closeModal(); toast("سُجّلت إجابتك وحضورك","ok"); render(); }); } });
 /* ---------- auth ---------- */
 let authMode="in";
 function vAuth(msg){
@@ -609,7 +638,7 @@ function vAuth(msg){
 }
 
 /* ============ router ============ */
-function route(){ const h=decodeURIComponent(location.hash.slice(1))||"home"; let m=h.match(/^learn-([0-9a-f-]{36})-([0-9a-f-]{36})$/); if(m) return {r:"learn",a:m[1],b:m[2]}; m=h.match(/^learn-([0-9a-f-]{36})$/); if(m) return {r:"learn",a:m[1]}; m=h.match(/^cme-([0-9a-f-]{36})$/); if(m) return {r:"cme",a:m[1]}; m=h.match(/^(course|exam)-([0-9a-f-]{36})$/); if(m) return {r:m[1],a:m[2]}; return {r:h}; }
+function route(){ const h=decodeURIComponent(location.hash.slice(1))||"home"; let m=h.match(/^learn-([0-9a-f-]{36})-([0-9a-f-]{36})$/); if(m) return {r:"learn",a:m[1],b:m[2]}; m=h.match(/^learn-([0-9a-f-]{36})$/); if(m) return {r:"learn",a:m[1]}; m=h.match(/^cme-([0-9a-f-]{36})$/); if(m) return {r:"cme",a:m[1]}; m=h.match(/^attend-([0-9a-f-]{36})$/); if(m) return {r:"attend",a:m[1]}; m=h.match(/^(course|exam)-([0-9a-f-]{36})$/); if(m) return {r:m[1],a:m[2]}; return {r:h}; }
 let lastKey="", AUTHMSG="";
 function render(){
   const {r,a,b}=route();
@@ -619,9 +648,9 @@ function render(){
   if(!S){ $("#app").innerHTML=vAuth(AUTHMSG); return; }
   const key=r+(a||"")+(b||""); if(key!==lastKey){ if(r==="cme"){ delete CMEST[a]; delete CMED[a]; } if(r==="wallet") CMECR=null; if(r==="learn"&&!lastKey.startsWith("learn")) pTab="about"; if(r==="learn"){ qState=null; pdfPage=1; cardIx=0; cardFlip=false; } if(r!=="exam") EX=EX&&EX.started&&!EX.done?EX:null; if(r==="groups") POSTS=null; if(r==="xp") LB=null; }
   const V={home:vHome,my:vMy,catalog:vCatalog,cart:vCart,checkout:vCheckout,live:vLive,recorded:vRecorded,schedule:vSchedule,tasks:vTasks,exams:vExams,results:vResults,certs:vCerts,verify:vVerify,xp:vXP,messages:vMessages,groups:vGroups,notifs:vNotifs,orders:vOrders,wish:vWish,profile:vProfile,wallet:vWallet};
-  let body; if(r==="course") body=vCourse(a); else if(r==="cme") body=vCme(a); else if(r==="learn"&&CI[a]&&CI[a].cme&&enrolled(a)&&(CMEST[a]===undefined||!(CMEST[a]&&CMEST[a].ack))){ if(CMEST[a]===undefined){ cmeLoad(a).then(render); body=loading(); } else body=vCme(a); } else if(r==="learn") body=vLearn(a,b||(CI[a]&&(S.en[a]?S.en[a].last:CI[a].L[0].id))); else if(r==="exam") body=vExam(a); else body=(V[r]||vHome)();
+  let body; if(r==="course") body=vCourse(a); else if(r==="cme") body=vCme(a); else if(r==="attend") body=vAttend(a); else if(r==="learn"&&CI[a]&&CI[a].cme&&enrolled(a)&&(CMEST[a]===undefined||!(CMEST[a]&&CMEST[a].ack))){ if(CMEST[a]===undefined){ cmeLoad(a).then(render); body=loading(); } else body=vCme(a); } else if(r==="learn") body=vLearn(a,b||(CI[a]&&(S.en[a]?S.en[a].last:CI[a].L[0].id))); else if(r==="exam") body=vExam(a); else body=(V[r]||vHome)();
   if(body==="") return;
-  const navR=r==="cme"?"my":r==="course"?"catalog":r==="exam"?"exams":r==="learn"?"my":r;
+  const navR=r==="attend"?"live":r==="cme"?"my":r==="course"?"catalog":r==="exam"?"exams":r==="learn"?"my":r;
   const y=key===lastKey?window.scrollY:0;
   const ae=document.activeElement, aid=ae&&ae.id, sel=aid&&ae.selectionStart;
   $("#app").innerHTML=shell(navR,body,key!==lastKey);
@@ -661,6 +690,7 @@ document.addEventListener("click",async e=>{
   if(d.card){ const {a,b}=route(); const cs=((CONTENT[b]||{}).cards||[]); cardIx++; cardFlip=false; if(cardIx>=cs.length&&enrolled(a)){ cardIx=0; if(!S.en[a].done.includes(b)){ await completeLesson(b,true); toast("أنهيت البطاقات","ok"); return; } } render(); return; }
   if(d.q){ const {a,b}=route(); const qs=quizQs(LI[b]); if(d.q==="start"){ qState={l:b,i:0,a:[],started:true,done:false}; } else if(d.q==="back"){ qState.i--; } else if(d.q==="next"){ if(qState.i<qs.length-1) qState.i++; else { qState.done=true; const s=qState.a.filter((x,i)=>x===+qs[i].answer).length; try{ await q(sb.from("tr_quiz_results").insert({trainee:ME.id,item_id:b,course_id:a,score:s,total:qs.length})); S.quiz[b]={s,t:qs.length,at:NOW()}; }catch(err){ toast(errMsg(err),"bad"); } if(s/qs.length>=.6&&enrolled(a)&&!S.en[a].done.includes(b)){ await completeLesson(b,true); return; } } } $("#quizbox").innerHTML=quizHtml(CI[a],LI[b]); if(qState.done) render(); return; }
   if(d.opt){ const {a,b}=route(); qState.a[qState.i]=+d.opt; $("#quizbox").innerHTML=quizHtml(CI[a],LI[b]); return; }
+  if(d.join&&LI[d.join]&&CI[LI[d.join].cid]&&CI[LI[d.join].cid].cme){ location.hash="#attend-"+d.join; return; }
   if(d.join){ const l=LI[d.join]; const x=CONTENT[l.id]||await q(sb.from("tr_item_content").select("*").eq("item_id",l.id).maybeSingle()).catch(()=>null)||{}; CONTENT[l.id]=x; if(!x.meeting_url){ toast("لم يُضف رابط الجلسة بعد. تواصل مع المدرب","bad"); return; } window.open(x.meeting_url,"_blank","noopener"); if(enrolled(l.cid)&&!S.en[l.cid].done.includes(l.id)) await completeLesson(l.id,true); return; }
   if(d.rec){ const x=CONTENT[d.rec]||{}; if(x.video_url) window.open(mediaFrame(x.video_url)||x.video_url,"_blank","noopener"); return; }
   if(d.tt){ taskTab=d.tt; render(); return; }
