@@ -368,6 +368,61 @@ function vResults(){
   <div class="chips" style="margin-bottom:12px"><button class="chip ${resTab==="quiz"?"on":""}" data-rt="quiz">الاختبارات القصيرة</button><button class="chip ${resTab==="exam"?"on":""}" data-rt="exam">الامتحانات الشاملة</button></div>
   <div class="card pad scroll">${rows.length?`<table><thead><tr><th>التقييم</th><th>${resTab==="quiz"?"الدورة":"المحاولة"}</th><th>التاريخ</th><th class="n">الدرجة</th><th class="n">النتيجة</th></tr></thead><tbody>${rows.map(r=>{ const p=Math.round(r.s/Math.max(1,r.t)*100), ok=p>=(r.pass||60); return `<tr><td><b>${esc(r.t)}</b></td><td class="sm">${resTab==="quiz"?esc(r.c):"#"+AR(r.n)}</td><td class="sm num">${fmtD(r.at)}</td><td class="n num">${AR(r.s)}/${AR(r.t)}</td><td class="n"><span class="tag ${ok?"t-ok":"t-bad"}">${ok?"ناجح":"راسب"} ${AR(p)}%</span></td></tr>`; }).join("")}</tbody></table>`:empty("chart","لا نتائج بعد","أدِّ اختباراً من دروسك أولاً")}</div>`;
 }
+/* ============ الشهادة بنفس قالب منصة المحاضر (app_settings.cert_template) — منقول للعرض ============ */
+const certImg=url=>new Promise(r=>{ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>r(i); i.onerror=()=>r(null); i.src=url; });
+const CERT_MARKS={sig:{x:84,y:75,s:14,op:1},stamp:{x:30,y:80,s:13,op:0.9}};
+const certLink=no=>`${location.origin}${location.pathname}#verify-${encodeURIComponent(no)}`;
+const loadScript=src=>new Promise((res,rej)=>{ const e=document.createElement("script"); e.src=src; e.onload=res; e.onerror=rej; document.head.append(e); });
+async function qrImage(text){ try{ if(!window.qrcode) await loadScript("./vendor/qrcode.min.js"); const q=qrcode(0,"M"); q.addData(text); q.make(); const n=q.getModuleCount(), m=2, s=8; const c=document.createElement("canvas"); c.width=c.height=(n+m*2)*s; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#0b2a5b"; for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect((k+m)*s,(r+m)*s,s,s); return c; }catch(_){ return null; } }
+async function drawCertMarks(x,W,H,t,mir=false){ if(!t) return; for(const k of ["stamp","sig"]){ const m=t[k]; if(!m?.url||m.on===false) continue; const im=await certImg(m.url); if(!im) continue;
+    const d={...CERT_MARKS[k],...m}, w=W*(+d.s)/100, h=w*im.naturalHeight/im.naturalWidth; x.save(); x.globalAlpha=Math.max(0.2,Math.min(1,+d.op||1)); x.drawImage(im, W*(mir?100-(+d.x):+d.x)/100-w/2, H*(+d.y)/100-h/2, w, h); x.restore(); } }
+async function drawCertTpl(cv, c, t){ const im=await certImg(t.url); if(!im) return false;
+  const W=im.naturalWidth, H=im.naturalHeight; cv.width=W; cv.height=H; const x=cv.getContext("2d"); x.drawImage(im,0,0,W,H); await drawCertMarks(x,W,H,t);
+  const ar=/[؀-ۿ]/.test(c.name); const fam=ar?"Cairo":"Cairo, 'Times New Roman', serif"; const wt=t.bold===false?"600":"800";
+  await document.fonts.load(`${wt} 60px Cairo`).catch(()=>{});
+  let fs=Math.round(W*(+t.fs||4.2)/100); x.font=`${wt} ${fs}px ${fam}`; const maxW=W*((+t.w||70)/100); while(fs>12&&x.measureText(c.name).width>maxW){ fs-=2; x.font=`${wt} ${fs}px ${fam}`; }
+  x.fillStyle=t.color||"#0b2a5b"; x.textAlign="center"; x.textBaseline="middle"; x.direction=ar?"rtl":"ltr"; x.fillText(c.name, W*(+t.x||50)/100, H*(+t.y||50)/100);
+  if(t.no!==false&&c.no){ x.font=`600 ${Math.max(12,Math.round(W*0.011))}px Cairo, sans-serif`; x.fillStyle=t.noColor||"#475569"; x.direction="ltr"; x.fillText(`No. ${c.no}  ·  ${certLink(c.no)}`, W/2, H*(+t.noY||96)/100);
+    if(t.qr!==false){ const q=await qrImage(certLink(c.no)).catch(()=>null); if(q){ const qs=Math.round(W*(+t.qs||7)/100), qx=W*(+t.qx||8)/100-qs/2, qy=H*(+t.qy||84)/100-qs/2; x.fillStyle="#fff"; x.fillRect(qx-6,qy-6,qs+12,qs+12); x.drawImage(q,qx,qy,qs,qs); } } }
+  return true; }
+async function drawCert(cv, c, lang="ar", tpl=null){
+  if(tpl?.on!==false&&tpl?.url&&await drawCertTpl(cv,c,tpl)) return;
+  const en=lang==="en"; const W=2000,H=1414; cv.width=W; cv.height=H; const x=cv.getContext("2d");
+  await Promise.all(["800 90px Cairo","700 40px Cairo","500 34px Cairo"].map(f=>document.fonts.load(f).catch(()=>{})));
+  const logo=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src="./icon-512.png"; });
+  x.fillStyle="#fffdf7"; x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,0); g.addColorStop(0,"#0b2a5b"); g.addColorStop(1,"#2f6db5"); x.fillStyle=g; x.fillRect(0,0,W,22); x.fillRect(0,H-22,W,22);
+  x.strokeStyle="#c9a13b"; x.lineWidth=6; x.strokeRect(46,46,W-92,H-92); x.lineWidth=2; x.strokeRect(66,66,W-132,H-132);
+  if(logo) x.drawImage(logo,W/2-110,100,220,220);
+  x.textAlign="center"; const T=(t,y,f,c2,dir)=>{ x.direction=dir||(/[؀-ۿ]/.test(t)?"rtl":"ltr"); x.font=f; x.fillStyle=c2; x.fillText(t,W/2,y); };
+  if(en){ T("International Center for Medical & Pharmaceutical Studies and Research",380,"700 40px Cairo, sans-serif","#0b2a5b","ltr"); T("المركز الدولي للدراسات والأبحاث الطبية والصيدلانية",430,"500 28px Cairo, sans-serif","#8a6a1e","rtl");
+    T("Certificate of Completion",540,"800 88px Cairo, sans-serif","#8a6a1e","ltr"); T("This is to certify that",630,"500 36px Cairo, sans-serif","#334155","ltr"); }
+  else { T("المركز الدولي للدراسات والأبحاث الطبية والصيدلانية",380,"700 40px Cairo, sans-serif","#0b2a5b","rtl"); T("International Center for Medical and Pharmaceutical Studies and Research",430,"500 26px Cairo, sans-serif","#8a6a1e","ltr");
+    T("شهادة إتمام",540,"800 92px Cairo, sans-serif","#8a6a1e","rtl"); T("يشهد المركز بأن المتدرّب/ـة",630,"500 36px Cairo, sans-serif","#334155","rtl"); }
+  let fs=88; x.font=`800 ${fs}px Cairo, sans-serif`; while(fs>48&&x.measureText(c.name).width>W-360){ fs-=4; x.font=`800 ${fs}px Cairo, sans-serif`; } T(c.name,745,`800 ${fs}px Cairo, sans-serif`,"#0b2a5b");
+  x.fillStyle="#c9a13b"; x.fillRect(W/2-260,775,520,4); await drawCertMarks(x,W,H,tpl,en);
+  T(en?"has successfully completed":"قد اجتاز/ت بنجاح دورة",860,"500 36px Cairo, sans-serif","#334155",en?"ltr":"rtl");
+  const course=en&&c.course_en?c.course_en:c.course, lesson=en&&c.lesson_en?c.lesson_en:c.lesson;
+  fs=56; x.font=`700 ${fs}px Cairo, sans-serif`; while(fs>32&&x.measureText(course).width>W-360){ fs-=2; x.font=`700 ${fs}px Cairo, sans-serif`; } T(course,945,`700 ${fs}px Cairo, sans-serif`,"#0b2a5b");
+  if(lesson&&lesson!==course) T((en?"Lecture: ":"المحاضرة: ")+lesson,1010,"500 32px Cairo, sans-serif","#475569");
+  if(c.pct!=null) T(en?`with a final exam score of ${c.pct}%`:`بتقدير ${c.pct}٪ في الاختبار النهائي`,1080,"600 34px Cairo, sans-serif","#17663f",en?"ltr":"rtl");
+  const SG=tpl?.signer||{}, sgT=(en?SG.en_t:SG.ar_t)||"", sgN=(en?SG.en_n:SG.ar_n)||"", own=!!(sgT||sgN);
+  const L=en?[own?sgT:"Lecturer","Date"]:[own?sgT:"المحاضر","التاريخ"], who=own?sgN:(c.lecturer||"—"); x.direction=en?"ltr":"rtl";
+  if(own&&c.lecturer){ x.textAlign="center"; x.font="500 28px Cairo, sans-serif"; x.fillStyle="#475569"; x.fillText((en?"Lecturer: ":"المحاضر: ")+c.lecturer,W/2,lesson&&lesson!==course?1046:1012); }
+  const put=(t,xx,y,wt,fs2,col,al)=>{ x.textAlign=al; let z=fs2; x.font=`${wt} ${z}px Cairo, sans-serif`; while(z>18&&x.measureText(t).width>560){ z-=2; x.font=`${wt} ${z}px Cairo, sans-serif`; } x.fillStyle=col; x.fillText(t,xx,y); };
+  put(en?L[1]:L[0],W-260,1190,600,30,"#334155","right"); put(en?c.date:who,W-260,1240,700,34,"#0b2a5b","right");
+  put(en?L[0]:L[1],260,1190,600,30,"#334155","left"); put(en?who:c.date,260,1240,700,34,"#0b2a5b","left");
+  x.direction="ltr"; x.textAlign="center"; x.font="600 24px Cairo, sans-serif"; x.fillStyle="#64748b"; x.fillText(`No. ${c.no}  ·  ${certLink(c.no)}`,W/2,1310);
+  if(c.no){ const q=await qrImage(certLink(c.no)).catch(()=>null); if(q){ x.fillStyle="#fff"; x.fillRect(W/2-78,1116,156,156); x.drawImage(q,W/2-72,1122,144,144); x.font="600 18px Cairo, sans-serif"; x.fillStyle="#64748b"; x.fillText(en?"Scan to verify":"امسح للتحقق",W/2,1104); } }
+}
+/* القالب مع هوية الموقِّع: المدرّب المخوَّل يستبدل sig.url وsigner بنفس المواضع */
+async function certTemplate(no){ if(CERT_TPL===undefined){ try{ const r=await q(sb.from("app_settings").select("value").eq("key","cert_template").maybeSingle()); CERT_TPL=(r&&r.value)||null; }catch(e){ CERT_TPL=null; } }
+  let s=null; try{ s=await q(sb.rpc("tr_cert_sign",{p_no:no})); }catch(e){}
+  const t=JSON.parse(JSON.stringify(CERT_TPL||{}));
+  if(s&&s.by==="trainer"){ t.signer={ar_n:s.ar_n||"",ar_t:s.ar_t||"",en_n:s.en_n||"",en_t:s.en_t||""}; t.sig={...CERT_MARKS.sig,...(t.sig||{}),url:s.sig_url||null,on:!!s.sig_url}; }
+  return t; }
+async function certCanvas(x){ const c=CI[x.cid]||{}; const cv=document.createElement("canvas"); const t=await certTemplate(x.no);
+  await drawCert(cv,{name:S.user.name,no:x.no,course:c.t||"",lesson:null,pct:null,lecturer:c.ins?insOf(c).n:"",date:new Date(x.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})},"ar",t); return cv; }
 /* هوية الموقِّع على الشهادة: المدرّب المخوَّل الذي اعتمدها أو موقِّع المركز من قالب الشهادة، مع ختم المركز */
 let CERT_TPL;
 async function certSign(no){ if(CERT_TPL===undefined){ try{ const r=await q(sb.from("app_settings").select("value").eq("key","cert_template").maybeSingle()); CERT_TPL=(r&&r.value)||null; }catch(e){ CERT_TPL=null; } } let s=null; try{ s=await q(sb.rpc("tr_cert_sign",{p_no:no})); }catch(e){} const t=CERT_TPL||{}; const who=s&&s.by==="trainer"?s:(t.signer||{}); return {ar_n:who.ar_n||"",ar_t:who.ar_t||"",en_n:who.en_n||"",en_t:who.en_t||"",sig:s&&s.by==="trainer"?s.sig_url:(t.sig&&t.sig.on!==false?t.sig.url:null),stamp:t.stamp&&t.stamp.on!==false?t.stamp:null}; }
@@ -456,6 +511,7 @@ let lastKey="", AUTHMSG="";
 function render(){
   const {r,a,b}=route();
   if(!READY){ $("#app").innerHTML=`<div style="min-height:100vh;display:grid;place-items:center">${loading("جارٍ فتح بوابة المتدرّب…")}</div>`; return; }
+  if(r.startsWith("verify-")){ const no=decodeURIComponent(r.slice(7)); location.replace("#verify"); setTimeout(()=>{ const i=$("#vern"); if(i){ i.value=no; $("#verf button")?.click(); } },60); return; }
   if(!S&&r==="verify"){ $("#app").innerHTML=`<main style="padding-top:40px">${vVerify()}<p class="foot"><a href="#home" style="color:var(--blue)">→ بوابة المتدرّب</a></p></main>`; return; }
   if(!S){ $("#app").innerHTML=vAuth(AUTHMSG); return; }
   const key=r+(a||"")+(b||""); if(key!==lastKey){ if(r==="learn"&&!lastKey.startsWith("learn")) pTab="about"; if(r==="learn"){ qState=null; pdfPage=1; cardIx=0; cardFlip=false; } if(r!=="exam") EX=EX&&EX.started&&!EX.done?EX:null; if(r==="groups") POSTS=null; if(r==="xp") LB=null; }
@@ -509,7 +565,7 @@ document.addEventListener("click",async e=>{
   if(d.exgo!==undefined){ EX.i=Math.max(0,+d.exgo); render(); return; }
   if(d.exopt){ EX.a[EX.i]=+d.exopt; render(); return; }
   if(d.rt){ resTab=d.rt; render(); return; }
-  if(d.cert){ const x=S.certs.find(c=>c.no===d.cert); await busy(t,async()=>{ const sg=await certSign(x.no); modal(`<div class="row" style="margin-bottom:12px"><h2 style="flex:1">الشهادة</h2><button class="ib" data-close aria-label="إغلاق">${ico("x")}</button></div><div id="certp">${certHtml(x,null,sg)}</div><div class="row" style="margin-top:14px"><button class="btn ghost sm" data-copy="${esc(x.no)}">${ico("copy")}نسخ رقم الشهادة</button><span class="sp"></span><button class="btn sm" data-act="printcert">${ico("dl")}حفظ PDF / طباعة</button></div>`,1); }); return; }
+  if(d.cert){ const x=S.certs.find(c=>c.no===d.cert); await busy(t,async()=>{ const cv=await certCanvas(x); let url=""; try{ url=cv.toDataURL("image/png"); }catch(e){} modal(`<div class="row" style="margin-bottom:12px"><h2 style="flex:1">الشهادة</h2><button class="ib" data-close aria-label="إغلاق">${ico("x")}</button></div><div id="certp">${url?`<img src="${url}" alt="شهادة ${esc(x.no)}" style="width:100%;height:auto;border-radius:6px;box-shadow:0 6px 20px #0002">`:certHtml(x,null,await certSign(x.no))}</div><div class="row" style="margin-top:14px"><button class="btn ghost sm" data-copy="${esc(x.no)}">${ico("copy")}نسخ رقم الشهادة</button><span class="sp"></span>${url?`<a class="btn ghost sm" href="${url}" download="شهادة-${esc(x.no)}.png">${ico("dl")}تنزيل صورة</a>`:""}<button class="btn sm" data-act="printcert">${ico("dl")}حفظ PDF / طباعة</button></div>`,1); }); return; }
   if(d.act==="printcert"){ document.body.classList.add("printing"); window.print(); setTimeout(()=>document.body.classList.remove("printing"),500); return; }
   if(d.copy){ copy(d.copy); return; }
   if(d.shareCert){ const x=S.certs.find(c=>c.no===d.shareCert); copy(`أكملت دورة «${CI[x.cid].t}» من المركز الدولي للدراسات والأبحاث الطبية والصيدلانية (ICMPSR). رقم الشهادة: ${x.no} — للتحقق: ${location.origin+location.pathname}#verify`); return; }
