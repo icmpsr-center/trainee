@@ -18,13 +18,14 @@ async function loadCatalog(){
   ]);
   INS={}; (ins||[]).forEach(i=>INS[i.id]={n:i.full_name||"مدرّب المركز",t:i.title||"",b:i.bio||"",ph:i.photo_url});
   REVIEWS={}; (rv||[]).forEach(r=>(REVIEWS[r.course_id]=REVIEWS[r.course_id]||[]).push([r.author_name,r.stars,r.body]));
+  CMEG=(await q(sb.rpc("tr_cme_global")).catch(()=>true))!==false;
   LI={};
   C=cs.map(c=>{
     const chapters=chs.filter(x=>x.course_id===c.id);
     const L=[]; const ch=chapters.map((x,ci)=>({t:x.title,ls:its.filter(i=>i.chapter_id===x.id).map(i=>{ const l={id:i.id,cid:c.id,ci,ty:KIND[i.kind]||"v",t:i.title,dur:i.duration_min||0,free:i.free_preview,at:i.starts_at?T(i.starts_at):null,len:i.duration_min||60,due:i.due_at?T(i.due_at):null}; L.push(l); LI[l.id]=l; return l; })}));
     const rs=REVIEWS[c.id]||[]; const r=rs.length?Math.round(rs.reduce((a,x)=>a+x[1],0)/rs.length*10)/10:0;
     if(c.instructor&&!INS[c.instructor]) INS[c.instructor]={n:"مدرّب المركز",t:"",b:""};
-    return {id:c.id,t:c.title,cat:c.category||"عام",lvl:c.level||"مبتدئ",ins:c.instructor,price:+c.price||0,old:c.old_price?+c.old_price:null,h:+c.hours||0,r,rc:rs.length,ic:c.icon||"book",bg:c.color||"linear-gradient(135deg,#0b2a5b,#2f6db5)",d:c.description||"",o:c.objectives||[],aud:c.audience||"",cme:c.cme_on?{h:+c.cme_hours||0,body:c.cme_body||"",ref:c.cme_ref||"",pass:c.cme_pass||75,until:c.cme_until}:null,ch,L};
+    return {id:c.id,t:c.title,cat:c.category||"عام",lvl:c.level||"مبتدئ",ins:c.instructor,price:+c.price||0,old:c.old_price?+c.old_price:null,h:+c.hours||0,r,rc:rs.length,ic:c.icon||"book",bg:c.color||"linear-gradient(135deg,#0b2a5b,#2f6db5)",d:c.description||"",o:c.objectives||[],aud:c.audience||"",cme:c.cme_on&&CMEG?{h:+c.cme_hours||0,body:c.cme_body||"",ref:c.cme_ref||"",pass:c.cme_pass||75,until:c.cme_until}:null,ch,L};
   }).filter(c=>c.L.length);
   CI=Object.fromEntries(C.map(c=>[c.id,c]));
 }
@@ -495,7 +496,7 @@ function vProfile(){
   </div>`;
 }
 /* ============ ساعات التعليم الطبي المستمر (CME): البوابات الأربع والمحفظة ============ */
-const CMEST={}, CMED={}; let CMECR=null;
+const CMEST={}, CMED={}; let CMECR=null, CMEG=true;
 const CME_CATS=[["doctor","طبيب"],["pharmacist","صيدلي"],["nurse","تمريض"],["tech","فني صحي"]];
 const cmeCat=k=>(CME_CATS.find(x=>x[0]===k)||["",k||""])[1];
 const hrs=n=>{ const v=Math.round((+n||0)*100)/100; return AR(v)+" "+(v===1?"ساعة":"ساعة"); };

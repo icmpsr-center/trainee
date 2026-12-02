@@ -575,6 +575,7 @@ async function loadBase(){
   if(!PRO) return false;
   ADMIN=PRO.role==="admin";
   CERTOK=ADMIN||(await q(sb.from("tr_cert_approvers").select("profile_id").eq("profile_id",ME.id)).catch(()=>[])).length>0;
+  try{ CMEON=(await q(sb.rpc("tr_cme_global")))!==false; }catch(e){ CMEON=true; } CMEOK=ADMIN||(CMEON&&(await q(sb.from("tr_cme_lecturers").select("profile_id").eq("profile_id",ME.id)).catch(()=>[])).length>0);
   let cq=sb.from("tr_courses").select("*").order("sort").order("created_at");
   if(!ADMIN) cq=cq.eq("instructor",ME.id);
   COURSES=await q(cq);
@@ -604,7 +605,7 @@ const toLocal=v=>{ if(!v) return ""; const d=new Date(v); d.setMinutes(d.getMinu
 const fromLocal=v=>v?new Date(v).toISOString():null;
 
 /* ---------- shell ---------- */
-function nav(){ const n=[["المحتوى",[["courses","grid","الدورات"],["students","users","الطلاب المسجّلون"],["grading","task","تصحيح الواجبات"],["messages","chat","رسائل الطلاب"]]]]; if(CERTOK) n[0][1].push(["certs","award","اعتماد الشهادات"]); if(ADMIN) n.push(["الإدارة",[["orders","bag","طلبات الدفع"],["payments","shield","وسائل الدفع"],["coupons","gift","الكوبونات"]]]); return n; }
+function nav(){ const n=[["المحتوى",[["courses","grid","الدورات"],["students","users","الطلاب المسجّلون"],["grading","task","تصحيح الواجبات"],["messages","chat","رسائل الطلاب"]]]]; if(CERTOK) n[0][1].push(["certs","award","اعتماد الشهادات"]); if(ADMIN) n.push(["الإدارة",[["cme","award","الساعات المعتمدة CME"],["orders","bag","طلبات الدفع"],["payments","shield","وسائل الدفع"],["coupons","gift","الكوبونات"]]]); return n; }
 function shell(route,body,anim){
   return `<header class="top"><div class="in">
    <a class="lg" href="./" aria-label="بوابة المتدرّب"><img src="img/logo.png" alt="شعار ICMPSR"></a>
@@ -619,13 +620,29 @@ function shell(route,body,anim){
   <nav class="bnav" aria-label="التنقل السفلي">${[["courses","grid","الدورات"],["students","users","الطلاب"],["grading","task","الواجبات"],["messages","chat","الرسائل"]].map(([r,i,t])=>`<a href="#${r}" class="${route===r?"on":""}">${ico(i)}${t}</a>`).join("")}<button data-act="more">${ico("menu")}المزيد</button></nav>`;
 }
 
+/* تحكم المدير: تفعيل نظام CME عامّاً، وتحديد المحاضرين المخوّلين بإنشاء دورات بالمسار المعتمد */
+let CMEON=true, CMEOK=false, CMEL=null;
+function vCmeAdmin(){ if(!ADMIN) return empty("lock","للمدير فقط","");
+  if(!CMEL){ q(sb.from("tr_cme_lecturers").select("profile_id")).then(r=>{ CMEL=r.map(x=>x.profile_id); render(); }).catch(e=>toast(errMsg(e),"bad")); return loading(); }
+  const L=PROFS.filter(p=>p.approved&&p.role!=="admin");
+  return `<div class="ph"><div><h1><span class="cme-tag">CME</span> الساعات المعتمدة</h1><p>تحكم في نظام ساعات التعليم الطبي المستمر: تشغيله لكل المنصة، ومن يحق له من المحاضرين إنشاء دورات بالمسار المعتمد.</p></div></div>
+  <div class="card pad"><label class="row" style="cursor:pointer;gap:10px"><input type="checkbox" id="cmeglob" ${CMEON?"checked":""} style="width:22px;height:22px"><div><b>تفعيل نظام الساعات المعتمدة (CME) في المنصة</b><p class="xs muted">عند الإيقاف تعمل كل الدورات بالمسار الاعتيادي للمحاضرين والمتدرّبين، وتبقى إعدادات الدورات المعتمدة محفوظة لحين إعادة التفعيل. الساعات المضافة سابقاً تبقى في محافظ المتدرّبين.</p></div></label></div>
+  <div class="card pad" style="margin-top:14px;${CMEON?"":"opacity:.55"}"><h3>المحاضرون المخوّلون بالمسار المعتمد</h3><p class="xs muted">المحاضر المخوّل يرى عند إنشاء الدورة خيار «مسار معتمد CME أو مسار اعتيادي» ويضبط إعدادات اعتمادها. غير المخوّل ينشئ دورات اعتيادية فقط. المدير يستطيع دائماً جعل أي دورة معتمدة.</p>
+   <div class="list" style="margin-top:8px">${L.length?L.map(p=>`<label class="li" style="cursor:pointer"><input type="checkbox" data-cmel="${p.id}" ${CMEL.includes(p.id)?"checked":""} style="width:20px;height:20px"><div style="flex:1"><b>${esc(p.full_name||p.email)}</b><span class="xs muted" style="direction:ltr">${esc(p.email||"")}</span></div><span class="tag ${CMEL.includes(p.id)?"t-ok":""}">${CMEL.includes(p.id)?"مخوّل":"اعتيادي فقط"}</span></label>`).join(""):`<p class="muted sm">لا يوجد محاضرون مفعّلون بعد.</p>`}</div></div>`; }
+document.addEventListener("change",async e=>{ const t=e.target;
+  if(t.id==="cmeglob"){ const v=t.checked; try{ await q(sb.from("app_settings").upsert({key:"cme_system",value:{on:v},updated_at:new Date().toISOString()})); CMEON=v; toast(v?"فُعّل نظام الساعات المعتمدة":"أُوقف نظام الساعات المعتمدة؛ كل الدورات بالمسار الاعتيادي","ok"); render(); }catch(err){ t.checked=!v; toast(errMsg(err),"bad"); } return; }
+  if(t.dataset&&t.dataset.cmel){ const id=t.dataset.cmel, v=t.checked; try{ if(v) await q(sb.from("tr_cme_lecturers").insert({profile_id:id,added_by:ME.id})); else await q(sb.from("tr_cme_lecturers").delete().eq("profile_id",id)); CMEL=v?[...CMEL,id]:CMEL.filter(x=>x!==id); toast(v?"خُوّل المحاضر بالمسار المعتمد":"أصبح المحاضر بالمسار الاعتيادي فقط","ok"); render(); }catch(err){ t.checked=!v; toast(errMsg(err),"bad"); } return; }
+  if(t.name==="cmepath"){ const on=t.value==="cme"; const d=$("#cmedet"); if(d) d.style.display=on?"":"none"; }
+});
 /* ============ ساعات التعليم الطبي المستمر (CME): إعدادات الاعتماد وإقرار المحاضر ============ */
 const COI={}, CMESV={}; let CMEEXP=null;
-function cmeForm(c){ const ex=(c.id&&EXAMS[c.id])||[]; const dis=ADMIN?"":"disabled";
-  return `<fieldset class="cme-fs"><legend><span class="cme-tag">CME</span> الاعتماد بساعات التعليم الطبي المستمر</legend>${ADMIN?"":`<p class="xs muted">إعدادات الاعتماد بيد مدير المنصة فقط.</p>`}
-   <label class="row" style="cursor:pointer;gap:8px"><input type="checkbox" id="cmeon" ${c.cme_on?"checked":""} ${dis} style="width:20px;height:20px"><b>دورة معتمدة بساعات CME</b></label>
-   <div class="grid g2" style="gap:0 14px">
-    <div><label class="f" for="cmeh">عدد الساعات المعتمدة</label><div class="row" style="gap:6px"><input type="number" id="cmeh" min="0.25" max="30" step="0.25" value="${c.cme_hours??""}" ${dis} style="flex:1">${ADMIN&&c.id?`<button type="button" class="btn ghost sm" data-cmesug="${c.id}">اقتراح من المحتوى</button>`:""}</div><span class="xs muted" id="cmesugr">كل 60 دقيقة = ساعة، والكسور بالربع ساعة، من 0.25 إلى 30. عدّلها لتطابق خطاب الاعتماد.</span></div>
+function cmeForm(c){ const ex=(c.id&&EXAMS[c.id])||[]; const dis="";
+  if(!CMEOK||!CMEON&&!ADMIN) return "";
+  return `<fieldset class="cme-fs"><legend><span class="cme-tag">CME</span> مسار الدورة</legend>${!CMEON?`<p class="xs" style="color:var(--bad)">نظام الساعات المعتمدة موقوف حالياً من «الساعات المعتمدة CME»، فتعمل كل الدورات بالمسار الاعتيادي.</p>`:""}
+   <div class="row" style="gap:16px;flex-wrap:wrap"><label class="row" style="cursor:pointer;gap:6px"><input type="radio" name="cmepath" value="std" ${c.cme_on?"":"checked"} style="width:18px;height:18px"><b>مسار اعتيادي</b></label><label class="row" style="cursor:pointer;gap:6px"><input type="radio" name="cmepath" id="cmeon" value="cme" ${c.cme_on?"checked":""} style="width:18px;height:18px"><b>مسار معتمد بساعات CME</b></label></div>
+   <p class="xs muted">المسار المعتمد يُلزم المتدرّب بالبوابات الأربع (بيان الاستقلالية، إتمام المحتوى بمشاهدة 90٪ دون تقديم، الاختبار البعدي، استبيان الجودة)، وتُضاف الساعات لمحفظته بعد اعتماد شهادته.</p>
+   <div class="grid g2" id="cmedet" style="gap:0 14px;${c.cme_on?"":"display:none"}">
+    <div><label class="f" for="cmeh">عدد الساعات المعتمدة</label><div class="row" style="gap:6px"><input type="number" id="cmeh" min="0.25" max="30" step="0.25" value="${c.cme_hours??""}" ${dis} style="flex:1">${c.id?`<button type="button" class="btn ghost sm" data-cmesug="${c.id}">اقتراح من المحتوى</button>`:""}</div><span class="xs muted" id="cmesugr">كل 60 دقيقة = ساعة، والكسور بالربع ساعة، من 0.25 إلى 30. عدّلها لتطابق خطاب الاعتماد.</span></div>
     <div><label class="f" for="cmep">نسبة النجاح في الاختبار البعدي %</label><input type="number" id="cmep" min="50" max="100" value="${c.cme_pass||75}" ${dis}></div>
     <div><label class="f" for="cmeb">الجهة المانحة للاعتماد</label><input type="text" id="cmeb" value="${esc(c.cme_body||"")}" placeholder="المجلس الطبي الأعلى اليمني" ${dis}></div>
     <div><label class="f" for="cmer">الرقم المرجعي للاعتماد</label><input type="text" id="cmer" dir="ltr" value="${esc(c.cme_ref||"")}" ${dis}></div>
@@ -635,10 +652,10 @@ function cmeForm(c){ const ex=(c.id&&EXAMS[c.id])||[]; const dis=ADMIN?"":"disab
     <div><label class="f" for="cmeg">الجهة المانحة للمنحة (إن وُجدت)</label><input type="text" id="cmeg" value="${esc(c.cme_grant||"")}" ${dis}></div>
     <div style="grid-column:1/-1"><label class="f" for="cmex">الاختبار البعدي</label><select id="cmex" ${dis}><option value="">أي امتحان شامل منشور في الدورة</option>${ex.map(e=>`<option value="${e.id}" ${c.cme_exam===e.id?"selected":""}>${esc(e.title)}</option>`).join("")}</select></div>
    </div></fieldset>`; }
-function cmeRow(){ if(!ADMIN||!$("#cmeon")) return {}; return {cme_on:$("#cmeon").checked,cme_hours:$("#cmeh").value?Math.min(30,Math.max(0.25,Math.round(+$("#cmeh").value*4)/4)):null,cme_pass:+$("#cmep").value||75,cme_body:$("#cmeb").value.trim()||null,cme_ref:$("#cmer").value.trim()||null,cme_from:$("#cmef").value||null,cme_until:$("#cmeu").value||null,cme_funding:$("#cmefd").value,cme_grant:$("#cmeg").value.trim()||null,cme_exam:$("#cmex").value||null}; }
+function cmeRow(){ if(!CMEOK||!$("#cmeon")) return {}; return {cme_on:$("#cmeon").checked,cme_hours:$("#cmeh").value?Math.min(30,Math.max(0.25,Math.round(+$("#cmeh").value*4)/4)):null,cme_pass:+$("#cmep").value||75,cme_body:$("#cmeb").value.trim()||null,cme_ref:$("#cmer").value.trim()||null,cme_from:$("#cmef").value||null,cme_until:$("#cmeu").value||null,cme_funding:$("#cmefd").value,cme_grant:$("#cmeg").value.trim()||null,cme_exam:$("#cmex").value||null}; }
 async function cmeCoi(cid,force){ if(!force&&COI[cid]) return COI[cid]; COI[cid]=await q(sb.from("tr_coi").select("*").eq("course_id",cid)).catch(()=>[]); return COI[cid]; }
 async function cmeSurvey(cid){ if(CMESV[cid]) return CMESV[cid]; CMESV[cid]=await q(sb.from("tr_cme_survey").select("answers,created_at").eq("course_id",cid)).catch(()=>[]); return CMESV[cid]; }
-function cmeCourseBox(c){ if(!c.cme_on&&!ADMIN&&c.instructor!==ME.id) return "";
+function cmeCourseBox(c){ if(!CMEON&&!ADMIN) return ""; if(!c.cme_on&&!CMEOK) return "";
   if(!COI[c.id]||!CMESV[c.id]){ Promise.all([cmeCoi(c.id),cmeSurvey(c.id)]).then(render); return ""; }
   const mine=COI[c.id].find(x=>x.profile_id===ME.id), canSign=c.instructor===ME.id||ADMIN;
   const sv=CMESV[c.id], avg=k=>sv.length?(sv.reduce((a,x)=>a+(+x.answers[k]||0),0)/sv.length).toFixed(1):"—";
@@ -825,12 +842,12 @@ function render(){
   const h=location.hash.slice(1)||"courses"; let m, body, r=h;
   if((m=h.match(/^course-([0-9a-f-]{36})$/))){ r="courses"; body=vCourse(m[1]); }
   else if((m=h.match(/^students-([0-9a-f-]{36})$/))){ r="students"; body=vStudents(m[1]); }
-  else body=({courses:vCourses,students:()=>vStudents(),grading:vGrading,messages:vMessages,certs:vCerts,orders:vOrders,payments:vPayments,coupons:vCoupons}[h]||vCourses)();
+  else body=({courses:vCourses,students:()=>vStudents(),grading:vGrading,messages:vMessages,certs:vCerts,cme:vCmeAdmin,orders:vOrders,payments:vPayments,coupons:vCoupons}[h]||vCourses)();
   const y=window.scrollY, same=render.last===h; render.last=h;
   $("#app").innerHTML=shell(r,body,!same); if(same) window.scrollTo(0,y);
   const cb=$("#chatbox"); if(cb) cb.scrollTop=cb.scrollHeight;
 }
-window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h==="grading") SUBS=null; if(h==="messages") THREADS=null; if(h==="orders") ORDERS=null; if(h==="certs") CERTS=null; if(h.startsWith("students")) STU={}; render(); });
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(h==="grading") SUBS=null; if(h==="messages") THREADS=null; if(h==="orders") ORDERS=null; if(h==="certs") CERTS=null; if(h==="cme") CMEL=null; if(h.startsWith("students")) STU={}; render(); });
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
