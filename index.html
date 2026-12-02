@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوابة المتدرّب · ICMPSR</title>
+<meta name="description" content="بوابة المتدرّب — قسم التدريب والتعليم المستمر بالمركز الدولي للدراسات والأبحاث الطبية والصيدلانية">
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0f172a" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="icon" href="./icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: منتج تعليمي طبي رسمي وهادئ، يعمل كما يعمل تطبيق حقيقي
+   IDEA: سجلّ المتدرّب في مركز علمي: دفتر دورات وشهادات بختم المركز
+   PICTURE: الأداة نفسها: لوحة المتدرّب ومشغّل الدروس هما الصورة
+   COLOUR and TYPE: كحلي ICMPSR + ذهبي الشعار على أبيض مزرق؛ Cairo
+   LAYOUT: شريط علوي، قائمة جانبية على الحاسوب وقائمة سفلية على الهاتف، محتوى بعرض 1180 */
+:root{color-scheme:light;--bg:#eef2f9;--card:#fff;--soft:#eef3fa;--ink:#0e1b33;--mute:#53627c;--line:#d8e0ec;--navy:#0b2a5b;--navy2:#123b7a;--gold:#c9a13b;--gold2:#a87e24;--goldbg:#fbf4e4;--blue:#2f6db5;--blueb:#e8f0f9;--sky:#dfe8f6;--ok:#1f8a5b;--okb:#e3f4ec;--warn:#a15c00;--warnb:#fdf1dc;--bad:#c0392b;--badb:#fde8e6;--r:16px;--sh:0 4px 18px rgba(11,42,91,.08)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:16px/1.7 Cairo,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;background:radial-gradient(60% 45% at 50% 108%,#c8d6ee 0%,rgba(200,214,238,0) 70%),radial-gradient(45% 50% at 92% 22%,#f5efe4 0%,rgba(245,239,228,0) 70%),linear-gradient(170deg,#fff 0%,#f7f8fb 45%,#e9eef8 100%);background-repeat:no-repeat;background-size:100% 100vh;background-color:#eef2f9}
+.en,[lang=en]{font-family:"Plus Jakarta Sans",Cairo,sans-serif}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+h1,h2,h3,h4{margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,32px);font-weight:800}
+h2{font-size:21px;font-weight:800}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+.muted{color:var(--mute)}.sm{font-size:14px}.xs{font-size:13px}
+.hidden{display:none!important}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* top */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--navy);border-bottom:1px solid var(--line);box-shadow:0 2px 14px rgba(11,42,91,.06)}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:8px max(2vw,12px);max-width:1440px;margin:0 auto}
+.top .lg{display:flex;align-items:center}.top .lg img{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(11,42,91,.15);border:1px solid rgba(201,161,59,.45)}
+.brand{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}
+.brand b{position:relative;display:block;font-size:clamp(20px,2.6vw,28px);font-weight:900;color:var(--navy);padding-bottom:7px}
+.brand b::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:56px;height:3px;border-radius:3px;background:var(--gold)}
+.brand small{display:block;font-size:12px;color:var(--mute);margin-top:5px;font-weight:600}
+.brand small i{font-style:normal;display:block;direction:ltr;font-size:11px;font-weight:500;color:#7a879e;font-family:"Plus Jakarta Sans",sans-serif}
+.top .acts{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.tsp{flex:1}
+.ib{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+.ib:hover{border-color:var(--navy)}
+.ib .bd{position:absolute;top:3px;left:3px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#1a1405;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#c49a2c,#8a6a17);border:2px solid #fff;box-shadow:0 2px 8px rgba(11,42,91,.2);cursor:pointer;flex:none}
+/* layout */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1440px;margin:0 auto;min-height:calc(100vh - 60px)}
+.side{position:sticky;top:69px;align-self:start;height:calc(100vh - 69px);overflow-y:auto;padding:16px 12px;background:linear-gradient(180deg,var(--navy) 0%,#0a2350 100%);color:#fff}
+.me{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.me .av{width:44px;height:44px;border:0}
+.me b{display:block;font-size:15px}.me span{font-size:12.5px;color:#c9d3ea}.me .bar{background:rgba(255,255,255,.15)}
+.bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e8c35a);border-radius:9px;transition:width .4s}
+.navg{font-size:12px;color:var(--gold2);margin:14px 10px 4px;font-weight:700}.side .navg{color:#e2c271}
+.nl{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;font-weight:600;font-size:15px;color:var(--ink);min-height:42px}.side .nl{color:#e7edf7}
+.nl:hover{background:var(--soft)}.side .nl:hover{background:rgba(255,255,255,.1)}
+.nl.on{background:var(--navy);color:#fff}.side .nl.on{background:var(--gold);color:#1d1606}
+.nl .c{margin-inline-start:auto;background:var(--gold);color:#1a1405;border-radius:9px;font-size:11.5px;font-weight:800;padding:0 7px}
+main{padding:clamp(16px,2.4vw,28px);max-width:1180px;width:100%;margin:0 auto}
+.ph{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ph p{color:var(--mute);margin-top:4px}
+.bnav{display:none}
+/* atoms */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:clamp(14px,2vw,20px)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}
+.btn.gold{background:var(--gold);color:#1a1405}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn:focus-visible,.ib:focus-visible,.nl:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible,.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:36px;white-space:nowrap}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.t-ok{background:var(--okb);color:var(--ok)}.t-warn{background:var(--warnb);color:var(--warn)}.t-bad{background:var(--badb);color:var(--bad)}.t-blue{background:var(--blueb);color:var(--blue)}.t-gold{background:var(--goldbg);color:var(--gold2)}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=search],input[type=number],textarea,select{width:100%;min-height:46px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:16px}
+.tab{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.empty svg.i{width:44px;height:44px;margin:0 auto 10px;opacity:.6}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+.stat b{display:block;font-size:clamp(22px,2.4vw,28px);line-height:1.2}
+.stat span{font-size:13.5px;color:var(--mute)}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px;background:var(--soft);color:var(--navy2)}
+.list>*{border-top:1px solid var(--line)}.list>*:first-child{border-top:0}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0}
+.li .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);flex:none}
+.li b{display:block;font-size:15px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* course card */
+.cc{overflow:hidden;display:flex;flex-direction:column}
+.cover{position:relative;aspect-ratio:16/8.5;display:grid;place-items:center;color:#fff;overflow:hidden}
+.cover svg.i{width:62px;height:62px;stroke-width:1.5;opacity:.95}
+.cover .cat{position:absolute;top:10px;inset-inline-start:10px;background:#0006;backdrop-filter:blur(4px);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.cover .hrt{position:absolute;top:8px;inset-inline-end:8px;width:38px;height:38px;border-radius:50%;border:0;background:#ffffffe6;color:#b42318;display:grid;place-items:center;cursor:pointer}
+.cover .hrt.on svg.i{fill:#b42318}
+.cover .hrt svg.i{width:20px;height:20px;opacity:1}
+.cover::after{content:"";position:absolute;inset:auto -20% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:#ffffff14}
+.cc .bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cc h3{font-size:16px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.meta span{display:inline-flex;align-items:center;gap:4px}
+.meta svg.i{width:15px;height:15px}
+.price{font-weight:800;font-size:18px;color:var(--navy2)}
+
+
+.price s{font-size:13px;color:var(--mute);font-weight:400;margin-inline-start:6px}
+/* hero */
+.hero{background:radial-gradient(700px 300px at 15% 0%,#2450a0 0,transparent 60%),linear-gradient(135deg,var(--navy),#081a3d);color:#fff;border-radius:20px;padding:clamp(18px,3vw,30px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:40px solid #ffffff0d;inset:auto auto -120px -60px}
+.hero .muted{color:#c9d3ea}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff26 0);display:grid;place-items:center;flex:none}
+.ring b{width:58px;height:58px;border-radius:50%;background:var(--navy);display:grid;place-items:center;font-size:16px}
+/* player */
+.player{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.pmain{min-width:0}
+.ptop{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.stage{position:relative;background:#06102a;aspect-ratio:16/9;display:grid;place-items:center;color:#fff;overflow:hidden}
+.stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.wm{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;font-weight:700;color:#ffffff38;font-size:14px;transform:rotate(-18deg);letter-spacing:1px}
+.ssub{padding:16px 18px}
+.plist{border-inline-start:1px solid var(--line);max-height:calc(100vh - 140px);overflow-y:auto;position:sticky;top:60px}
+.ch{border-bottom:1px solid var(--line)}
+.chh{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;background:var(--soft);cursor:pointer;text-align:start;font-weight:700}
+.chh .mini{width:60px}
+.ls{display:flex;gap:10px;align-items:center;padding:10px 14px;border:0;background:none;width:100%;text-align:start;cursor:pointer;font-size:14.5px;min-height:48px;border-inline-start:3px solid transparent}
+.ls:hover{background:var(--soft)}
+.ls.on{background:var(--blueb);border-inline-start-color:var(--gold)}
+.ls .st{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.ls .st.d{background:var(--ok);border-color:var(--ok);color:#fff}
+.ls .st svg.i{width:14px;height:14px}
+.ls.lock{opacity:.55}
+.ls small{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:12.5px}
+.ls small svg.i{width:13px;height:13px}
+.box{border:1px dashed var(--line);border-radius:14px;padding:18px}
+.qopt{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin-top:8px;background:var(--card);width:100%;text-align:start;min-height:48px}
+.qopt:hover{border-color:var(--gold)}
+.qopt.sel{border-color:var(--navy2);background:var(--blueb)}
+.qopt.right{border-color:var(--ok);background:var(--okb)}
+.qopt.wrong{border-color:var(--bad);background:var(--badb)}
+.qopt .k{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font-weight:800;flex:none}
+.flash{perspective:1000px;height:220px;cursor:pointer}
+.flash .fi{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.fl .fi{transform:rotateY(180deg)}
+.flash .fa,.flash .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;padding:20px;text-align:center;font-size:19px;font-weight:700}
+.flash .fa{background:linear-gradient(135deg,var(--navy),#1d3f85);color:#fff}
+.flash .fb{background:var(--goldbg);color:var(--ink);transform:rotateY(180deg);font-size:16px;font-weight:600}
+.pdfv{background:#525659;padding:16px;display:grid;place-items:center;gap:10px}
+.pdfv img{box-shadow:0 4px 16px #0006;max-height:520px}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding:4px}
+.msg{max-width:82%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.msg.me{align-self:flex-start;background:var(--navy);color:#fff;border-end-start-radius:4px}
+.msg.them{align-self:flex-end;background:var(--soft);border-end-end-radius:4px}
+.msg time{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.typing{align-self:flex-end;color:var(--mute);font-size:13px}
+/* misc */
+.cd{font-variant-numeric:tabular-nums;font-weight:800}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wk .d{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:160px}
+.wk .d.today{border-color:var(--gold);box-shadow:0 0 0 2px var(--goldbg)}
+.wk .d h4{font-size:14px;margin-bottom:8px}
+.slot{background:var(--blueb);color:var(--ink);border-radius:10px;padding:6px 8px;font-size:12.5px;margin-bottom:6px;border-inline-start:3px solid var(--blue)}
+.slot.l{background:var(--goldbg);border-inline-start-color:var(--gold)}
+.bars{display:flex;align-items:end;gap:10px;height:120px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end}
+.bars i{display:block;width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--gold),#e9c868)}
+.bars span{font-size:12px;color:var(--mute)}
+.badge{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--soft)}
+.badge .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#8a6a17);color:#fff;flex:none}
+.badge.no{opacity:.45;filter:grayscale(1)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:start}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.n{text-align:end}
+.scroll{overflow-x:auto}
+/* certificate */
+.cert{background:#fffdf6;color:#1a2440;border:10px solid #0b2350;outline:2px solid #c49a2c;outline-offset:-18px;padding:clamp(18px,4vw,40px);text-align:center;border-radius:6px;position:relative}
+.cert img{width:86px;margin:0 auto 8px}
+.cert h2{font-size:clamp(22px,3vw,30px);color:#0b2350}
+.cert .nm{font-size:clamp(24px,3.4vw,34px);font-weight:800;color:#8a6a17;margin:10px 0}
+.cert .sig{display:flex;justify-content:space-around;gap:20px;margin-top:24px;font-size:14px;flex-wrap:wrap}
+.cert .sig div{border-top:1.5px solid #1a2440;padding-top:6px;min-width:150px}
+/* modal + toast */
+.mb{position:fixed;inset:0;background:#030a1cb3;display:grid;place-items:center;z-index:60;padding:16px}
+.md{background:var(--card);border-radius:20px;max-width:640px;width:100%;max-height:92vh;overflow-y:auto;padding:clamp(16px,3vw,26px);box-shadow:0 30px 80px #0008}
+.md.w{max-width:860px}
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+.toast{background:var(--navy);color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 10px 30px #0006;display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
+.toast.ok{background:#0f6b3c}.toast.bad{background:#9b1c13}
+/* login */
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.auth .art{background:radial-gradient(600px 400px at 70% 20%,#244f9e 0,transparent 60%),linear-gradient(160deg,var(--navy),#06132e);color:#fff;padding:clamp(24px,5vw,60px);display:flex;flex-direction:column;justify-content:center;gap:18px;position:relative;overflow:hidden}
+.auth .art img{width:120px;border-radius:50%;background:#fff;box-shadow:0 10px 40px #0007}
+.auth .art h1{font-size:clamp(30px,4vw,44px)}
+.auth .art h1 span{color:var(--gold)}
+.auth .feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.auth .feats div{display:flex;gap:8px;align-items:center;background:#ffffff12;border-radius:12px;padding:10px;font-size:14.5px}
+.auth .frm{display:grid;place-items:center;padding:24px}
+.auth .frm .card{width:min(440px,100%)}
+.role{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin-top:8px;width:100%;background:var(--card);text-align:start}
+.role.on{border-color:var(--gold);background:var(--goldbg)}
+.role .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);flex:none}
+.foot{font-size:12.5px;color:var(--mute);text-align:center;padding:24px 12px 90px}.foot i{font-style:normal;font-family:"Plus Jakarta Sans",sans-serif;display:block;direction:ltr;font-size:11.5px}
+@media(max-width:1100px){.player{grid-template-columns:minmax(0,1fr)}.plist{position:static;max-height:none;border-inline-start:0;border-top:1px solid var(--line)}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;inset-inline:0;z-index:40;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0b23501a}.bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--mute);border:0;background:none;padding:4px;min-height:48px;cursor:pointer;position:relative}.bnav .on{color:var(--navy2)}.bnav .bd{position:absolute;top:0;right:28%;background:var(--gold);color:#1a1405;font-size:10px;border-radius:8px;padding:0 5px}main{padding-bottom:100px}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.auth{grid-template-columns:minmax(0,1fr)}.auth .art{padding:28px 20px}.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-m{display:none!important}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.top .in{grid-template-columns:auto minmax(0,1fr) auto}.top .lg img{width:42px;height:42px}.top .acts .hide-s{display:none}.top .in{gap:8px}.ib{width:38px;height:38px}.auth .feats{grid-template-columns:minmax(0,1fr)}h1{font-size:23px}.wk{grid-template-columns:minmax(0,1fr)}.wk .d{min-height:auto}}
+@media(max-width:900px){#chero,#cartg,#profg,#msgg{grid-template-columns:minmax(0,1fr)!important}#chero .cover{min-height:160px!important}#msgg>div:first-child{border-inline-end:0!important;border-bottom:1px solid var(--line);display:flex;overflow-x:auto}#msgg>div:first-child .li{flex:none;width:auto!important}.toasts{bottom:84px}}
+@media(prefers-reduced-motion:no-preference){.view{animation:vin .25s ease}@keyframes vin{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+{
+/* ============ icons ============ */
+const P={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',book:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 20a4 4 0 0 1 0-8h10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',task:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',exam:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M9 21h6M12 14v7"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.4A8 8 0 1 1 21 12z"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>',bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',heart:'<path d="M12 21s-8-5.2-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 5.8-8 11-8 11z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.5l-5.6 2.9 1.1-6.3L3 9.7l6.2-.9z"/>',flame:'<path d="M12 22c4 0 7-3 7-7 0-5-4-6-4-11-3 2-5 5-5 8-1-1-2-2-2-4-2 2-3 4-3 7 0 4 3 7 7 7z"/>',live:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',next:'<path d="M15 18l-6-6 6-6"/>',prev:'<path d="M9 18l6-6-6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',pill:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9 7.5l6 9"/>',heartp:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',flask:'<path d="M9 3h6M10 3v6L4 20a1 1 0 0 0 .9 1.5h14.2A1 1 0 0 0 20 20L14 9V3"/><path d="M7 15h10"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',icu:'<path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6M12 7v5M9.5 9.5h5"/>',bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',like:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 20H7"/>',cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
+const ico=(n,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||P.info}</svg>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const AR=n=>Number(n).toLocaleString("ar-EG");
+const money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US");
+const DAY=864e5, HOUR=36e5, NOW=()=>Date.now();
+const fmtD=t=>new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+const fmtDT=t=>new Date(t).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
+const fmtT=t=>new Date(t).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+const ago=t=>{const d=(NOW()-t)/1000; if(d<60) return "الآن"; if(d<3600) return "منذ "+AR(Math.floor(d/60))+" دقيقة"; if(d<86400) return "منذ "+AR(Math.floor(d/3600))+" ساعة"; return "منذ "+AR(Math.floor(d/86400))+" يوم";};
+const left=ms=>{ if(ms<=0) return "الآن"; const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/HOUR),m=Math.floor(ms%HOUR/6e4),s=Math.floor(ms%6e4/1e3); return d? `${AR(d)} يوم ${AR(h)} ساعة` : `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
+
+/* ============ static data ============ */
+const INS={i1:{n:"د. منى الحكيمي",t:"أستاذة علم الأدوية السريري",b:"خبرة 15 عاماً في تدريس علم الأدوية للصيادلة والأطباء، ومشرفة على برامج التعليم الطبي المستمر في المركز."},i2:{n:"د. خالد العبسي",t:"استشاري صيدلة سريرية – العناية المركزة",b:"يعمل في وحدات العناية المركزة ويركّز على المتابعة الدوائية للمرضى الحرجين وضبط الجرعات."},i3:{n:"د. أروى الشامي",t:"أخصائية مكافحة العدوى",b:"قادت برامج مكافحة العدوى وتدريب الكوادر الصحية على الوقاية في عدة مستشفيات."},i4:{n:"د. سامي المخلافي",t:"أستاذ مساعد – الكيمياء الحيوية السريرية",b:"متخصص في تفسير الفحوصات المخبرية وربطها بالقرار العلاجي."},i5:{n:"د. هالة الصبري",t:"باحثة في منهجية البحث العلمي",b:"أشرفت على عشرات الأبحاث المنشورة وتدرّب الباحثين الشباب على الكتابة والنشر."}};
+const QB={
+ c1:[["أي فئة دوائية تسبب السعال الجاف عادةً؟",["مثبطات ACE مثل Enalapril","حاصرات بيتا مثل Atenolol","حاصرات قنوات الكالسيوم مثل Amlodipine"],0,"تمنع مثبطات ACE تكسير البراديكينين فيتراكم ويسبب السعال الجاف."],["البديل المناسب لمريض أصابه السعال مع Enalapril:",["Losartan (ARB)","Lisinopril","Captopril"],0,"ARBs تحجب مستقبل AT1 دون التأثير على البراديكينين، فيقلّ السعال."],["ما الفحص الذي يجب متابعته بعد بدء مثبط ACE؟",["البوتاسيوم ووظائف الكلى","إنزيمات القلب","سكر الدم الصائم فقط"],0,"قد ترفع مثبطات ACE البوتاسيوم والكرياتينين، لذا تُتابع بعد البدء وتعديل الجرعة."],["مثبطات ACE في الحمل:",["ممنوعة لخطرها على الجنين","آمنة في كل الأثلاث","مفضلة في الثلث الأخير"],0,"تسبب تشوهات وقصوراً كلوياً للجنين، لذا تُمنع في الحمل."]],
+ c2:[["متى يُسحب مستوى Vancomycin القاعي (Trough)؟",["قبل الجرعة الرابعة مباشرة","بعد الجرعة بساعة","في أي وقت من اليوم"],0,"يُقاس القاعي عند الحالة المستقرة، قبل الجرعة الرابعة عادةً."],["الصيغة الشائعة لتقدير تصفية الكرياتينين لضبط الجرعات:",["Cockcroft-Gault","Henderson-Hasselbalch","Michaelis-Menten"],0,"معادلة Cockcroft-Gault هي الأشيع في ضبط جرعات الأدوية حسب الكلى."],["دواء شائع للوقاية من قرحة الإجهاد في العناية المركزة:",["Pantoprazole","Metformin","Warfarin"],0,"مثبطات مضخة البروتون مثل Pantoprazole تُستخدم للمرضى ذوي الخطورة."]],
+ c3:[["إضافة Ciprofloxacin لمريض على Warfarin تؤدي غالباً إلى:",["ارتفاع INR وزيادة خطر النزف","انخفاض INR","لا تأثير"],0,"يثبط Ciprofloxacin استقلاب Warfarin فيرتفع INR."],["Clarithromycin مع Simvastatin يرفع خطر:",["اعتلال العضلات (Myopathy)","نقص السكر","الإمساك"],0,"Clarithromycin مثبط قوي لـ CYP3A4 فيرفع مستوى Simvastatin."],["SSRIs مع Tramadol قد تسبب:",["متلازمة السيروتونين","فرط بوتاسيوم الدم","انخفاض الضغط الانتصابي فقط"],0,"كلاهما يزيد السيروتونين، فيرتفع خطر المتلازمة."]],
+ c4:[["كم «لحظة» لنظافة اليدين حسب منظمة الصحة العالمية؟",["5 لحظات","3 لحظات","7 لحظات"],0,"خمس لحظات: قبل لمس المريض، قبل الإجراء النظيف، بعد التعرض لسوائل الجسم، بعد لمس المريض، بعد لمس محيطه."],["مع عدوى C. difficile يُفضّل:",["الماء والصابون","المعقم الكحولي وحده","المناديل الجافة"],0,"الأبواغ لا تتأثر بالكحول، فيُغسل بالماء والصابون."],["مدة فرك اليدين بالمعقم الكحولي:",["20–30 ثانية","5 ثوانٍ","دقيقتان"],0,"توصي المنظمة بـ 20–30 ثانية حتى تجف اليدان."]],
+ c5:[["المدى الطبيعي التقريبي لبوتاسيوم الدم:",["3.5–5.0 mmol/L","1.0–2.0 mmol/L","6.0–8.0 mmol/L"],0,"القيم خارج هذا المدى تستدعي المراجعة، خاصة مع أدوية الضغط."],["يعكس HbA1c متوسط السكر خلال:",["نحو 3 أشهر","يوم واحد","أسبوع"],0,"لأنه مرتبط بعمر كريات الدم الحمراء."],["ارتفاع ALT يشير غالباً إلى:",["إصابة خلايا الكبد","مشكلة كلوية","نقص الحديد"],0,"ALT إنزيم كبدي يرتفع مع تلف الخلايا الكبدية."]],
+ c6:[["ما معنى PICO في صياغة سؤال البحث؟",["المريض، التدخل، المقارنة، النتيجة","البروتوكول، العينة، التكلفة، المخرجات","النشر، الاقتباس، المراجعة، الأصالة"],0,"إطار PICO يحدد عناصر السؤال السريري بوضوح."],["أعلى مستوى في هرم الأدلة عادةً:",["المراجعات المنهجية والتحليل التجميعي","رأي الخبير","تقرير الحالة"],0,"تجمع المراجعات المنهجية نتائج دراسات متعددة بمنهجية صارمة."],["قيمة p أقل من 0.05 تعني عادةً:",["دلالة إحصائية بمستوى 5%","أهمية سريرية مؤكدة","خطأ في البيانات"],0,"الدلالة الإحصائية لا تعني بالضرورة أهمية سريرية."]]
+};
+const CARDS={c1:[["ACE inhibitors","تمنع تحويل Angiotensin I إلى II، أمثلة: Enalapril، Lisinopril"],["ARBs","تحجب مستقبل AT1، مثل Losartan، وسعالها أقل"],["Bradykinin","يتراكم مع مثبطات ACE ← سعال جاف وأحياناً وذمة وعائية"],["Hyperkalemia","أثر جانبي محتمل؛ راقب K⁺ والكرياتينين"]]};
+const C=[
+ {id:"c1",t:"أساسيات علم الأدوية السريري",cat:"علم الأدوية",lvl:"متوسط",ins:"i1",price:45,old:60,h:6,r:4.8,st:1284,ic:"pill",bg:"linear-gradient(135deg,#0b2350,#2756a8)",d:"دورة تطبيقية للصيادلة والأطباء عن آليات عمل أدوية القلب والأوعية ومضادات التخثر، وتعديل الجرعات في الحالات الخاصة، مع حالات سريرية وأسماء الأدوية بالإنجليزية.",o:["تشرح آلية عمل مثبطات ACE وARBs","تختار البديل المناسب عند حدوث آثار جانبية","تتابع INR لمرضى Warfarin","تعدّل الجرعات في القصور الكلوي والحمل"],ch:[["أدوية القلب والأوعية",[["v","مثبطات ACE (Enalapril) وآلية السعال",14,1],["v","مقارنة ARBs مع مثبطات ACE",12],["f","ملزمة المحاضرة (PDF)",0],["k","بطاقات مراجعة سريعة",0],["q","اختبار الفصل الأول",0]]],["مضادات التخثر",[["v","الوارفارين ومتابعة INR",16],["l","جلسة أسئلة مباشرة: مضادات التخثر",60,0,26],["a","واجب: حالة مريضة على Warfarin",0,0,96]]],["الجرعات في الحالات الخاصة",[["v","تعديل الجرعة في القصور الكلوي",15],["v","الأدوية في الحمل والرضاعة",13],["q","اختبار الفصل الثالث",0]]]]},
+ {id:"c2",t:"الصيدلة السريرية في العناية المركزة",cat:"صيدلة سريرية",lvl:"متقدم",ins:"i2",price:70,h:8,r:4.9,st:642,ic:"icu",bg:"linear-gradient(135deg,#123a63,#0f7a8a)",d:"إدارة العلاج الدوائي للمريض الحرج: المضادات الحيوية والمتابعة العلاجية للمستويات، والتخدير والمسكنات، والوقاية من قرحة الإجهاد.",o:["تحسب جرعات المضادات الحيوية حسب وظائف الكلى","تفسّر مستويات Vancomycin","تضع خطة وقاية من قرحة الإجهاد"],ch:[["المضادات الحيوية في العناية",[["v","مبادئ اختيار المضاد الحيوي",18,1],["v","Vancomycin والمتابعة العلاجية",16],["q","اختبار الوحدة الأولى",0]]],["التخدير والمسكنات",[["v","Propofol وMidazolam: متى ولماذا",15],["l","حلقة نقاش مباشرة: حالات العناية",75,0,-0.2],["a","واجب: حساب جرعة حسب تصفية الكرياتينين",0,0,50]]]]},
+ {id:"c3",t:"التداخلات الدوائية في الممارسة اليومية",cat:"علم الأدوية",lvl:"متوسط",ins:"i1",price:35,h:4,r:4.7,st:2103,ic:"flask",bg:"linear-gradient(135deg,#3b2a7a,#6b46c1)",d:"كيف تكتشف التداخلات الدوائية الخطرة في الوصفة وتتعامل معها: CYP450، والتداخلات الدوائية-الغذائية، وأمثلة من الصيدلية والمستشفى.",o:["تعرف مثبطات ومحرّضات CYP450 الشائعة","تكتشف التداخلات عالية الخطورة","تقترح بدائل آمنة"],ch:[["أساسيات التداخلات",[["v","CYP450 بلغة بسيطة",14,1],["v","تداخلات Warfarin الشائعة",12],["q","اختبار الوحدة",0]]],["تداخلات خطرة",[["v","متلازمة السيروتونين",11],["a","واجب: مراجعة وصفة",0,0,-120]]]]},
+ {id:"c4",t:"مكافحة العدوى في المستشفيات",cat:"صحة عامة",lvl:"مبتدئ",ins:"i3",price:30,h:5,r:4.8,st:1876,ic:"shield",bg:"linear-gradient(135deg,#0f5132,#2f9e6e)",d:"برنامج عملي لنظافة اليدين ومعدات الوقاية والعزل وتعقيم الأدوات، وفق توصيات منظمة الصحة العالمية.",o:["تطبّق لحظات نظافة اليدين الخمس","تختار معدات الوقاية المناسبة","تطبّق احتياطات العزل"],ch:[["الوقاية الأساسية",[["v","نظافة اليدين: اللحظات الخمس",10,1],["v","معدات الوقاية الشخصية",12],["q","اختبار الوحدة",0]]]]},
+ {id:"c5",t:"قراءة التحاليل المخبرية للصيادلة",cat:"مختبرات",lvl:"مبتدئ",ins:"i4",price:0,h:3,r:4.6,st:3420,ic:"heartp",bg:"linear-gradient(135deg,#7a2a2a,#c2552d)",d:"دورة مجانية لتفسير أهم الفحوصات: الشوارد، ووظائف الكلى والكبد، وسكر الدم وHbA1c، وربطها بالقرار الدوائي.",o:["تفسّر الشوارد ووظائف الكلى","تربط نتائج الكبد بالأدوية","تقرأ HbA1c"],ch:[["الأساسيات",[["v","الشوارد ووظائف الكلى",13,1],["v","وظائف الكبد",12],["q","اختبار سريع",0]]]]},
+ {id:"c6",t:"كتابة البحث العلمي والنشر",cat:"بحث علمي",lvl:"متوسط",ins:"i5",price:60,h:7,r:4.9,st:958,ic:"pen",bg:"linear-gradient(135deg,#5c3d0a,#b8860b)",d:"من الفكرة إلى النشر: صياغة السؤال البحثي، واختيار التصميم، والإحصاء الأساسي، وكتابة المقال واختيار المجلة.",o:["تصيغ سؤالاً بحثياً بإطار PICO","تختار تصميم الدراسة المناسب","تكتب مقالاً جاهزاً للتقديم"],ch:[["من الفكرة إلى البروتوكول",[["v","صياغة السؤال البحثي PICO",14,1],["v","تصاميم الدراسات",16],["q","اختبار الوحدة",0]]]]}
+];
+const TYPES={v:["فيديو","video"],f:["ملف PDF","file"],q:["اختبار","exam"],l:["جلسة مباشرة","live"],a:["واجب","task"],k:["بطاقات مراجعة","cards"]};
+const T0=(()=>{const d=new Date(); d.setMinutes(0,0,0); return d.getTime();})();
+C.forEach(c=>{ let n=0; c.L=[]; c.ch=c.ch.map(([t,ls],ci)=>({t,ls:ls.map(([ty,tt,dur,free,off])=>{ n++; const L={id:c.id+"l"+n,cid:c.id,ci,ty,t:tt,dur:dur||0,free:!!free}; if(ty==="l"){ if(off>0){ const d=new Date(NOW()+off*HOUR); d.setHours(19,0,0,0); L.at=d.getTime(); } else L.at=Math.round((NOW()+off*HOUR)/6e4)*6e4; L.len=dur; } if(ty==="a") L.due=T0+(off||72)*HOUR; c.L.push(L); return L;})})); });
+const CI=Object.fromEntries(C.map(c=>[c.id,c])); const LI={}; C.forEach(c=>c.L.forEach(l=>LI[l.id]=l));
+const EXAMS=[{id:"e1",cid:"c1",t:"الامتحان الشامل: أساسيات علم الأدوية السريري",min:10,pass:60,att:2,q:[...QB.c1,...QB.c3.slice(0,2),...QB.c5.slice(0,2)]},{id:"e2",cid:"c3",t:"الامتحان الشامل: التداخلات الدوائية",min:8,pass:60,att:2,q:[...QB.c3,...QB.c1.slice(0,2)]},{id:"e3",cid:"c2",t:"الامتحان الشامل: الصيدلة السريرية في العناية المركزة",min:10,pass:65,att:1,q:[...QB.c2,...QB.c5]}];
+const COUPONS={ICMPSR10:.10,STUDENT20:.20};
+const PEERS=[["أسماء الحداد",2480],["عبدالله المقطري",2210],["ريم الأهدل",1975],["فيصل العريقي",1620],["نجلاء باوزير",1340],["مازن الصلوي",980]];
+const REWARDS=[{id:"r1",t:"كوبون خصم 10% على دورة",cost:300,code:"ICMPSR10"},{id:"r2",t:"كوبون خصم 20% للطلاب",cost:600,code:"STUDENT20"},{id:"r3",t:"جلسة استشارة بحثية 30 دقيقة",cost:900},{id:"r4",t:"شهادة ورقية مختومة",cost:1200}];
+
+/* ============ state ============ */
+const KEY="icm_trainee_v1";
+function seed(){
+  const c1=CI.c1.L, c3=CI.c3.L, c2=CI.c2.L;
+  return {logged:false,
+   user:{name:"محمد علي",email:"trainee@icmpsr.org",phone:"",parent:"",city:"صنعاء",bio:"صيدلي مهتم بالصيدلة السريرية والتعليم المستمر.",job:"صيدلي"},
+   en:{c1:{done:c1.slice(0,4).map(l=>l.id),at:NOW()-14*DAY,last:c1[4].id},c2:{done:[c2[0].id],at:NOW()-5*DAY,last:c2[1].id},c3:{done:c3.map(l=>l.id),at:NOW()-40*DAY,last:c3[0].id,doneAt:NOW()-9*DAY}},
+   notes:{[c1[0].id]:"السعال الجاف ← بسبب Bradykinin. البديل: Losartan."},bm:[c1[1].id],
+   cart:[],wish:["c6"],
+   orders:[{id:"ORD-10421",items:["c1"],sub:60,disc:15,total:45,method:"كريمي",status:"مكتمل",at:NOW()-14*DAY,ref:"KR-558201"},{id:"ORD-10388",items:["c3"],sub:35,disc:0,total:35,method:"InstaPay",status:"مكتمل",at:NOW()-41*DAY,ref:"IP-77310"},{id:"ORD-10502",items:["c2"],sub:70,disc:0,total:70,method:"بطاقة بنكية",status:"مكتمل",at:NOW()-5*DAY,ref:"CARD-1902"}],
+   quiz:{[c3[2].id]:{s:3,t:3,at:NOW()-12*DAY}},
+   exams:{e2:[{s:5,t:5,at:NOW()-9*DAY}]},
+   subs:{[c3[4].id]:{text:"التداخل بين Clarithromycin وSimvastatin: أقترح إيقاف Simvastatin مؤقتاً أو استبدال Azithromycin.",file:"مراجعة-وصفة.pdf",at:NOW()-10*DAY,grade:18,of:20,fb:"إجابة ممتازة، أضف متابعة CK عند الأعراض."}},
+   certs:[{no:"ICM-2026-004817",cid:"c3",at:NOW()-9*DAY,g:94}],
+   notifs:[{id:1,t:"جلسة مباشرة اليوم",m:"حلقة نقاش «حالات العناية» بدأت الآن. انضم من الجلسات المباشرة.",l:"#live",at:NOW()-12*6e4,r:0},{id:2,t:"واجب جديد",m:"أُضيف «حالة مريضة على Warfarin» في أساسيات علم الأدوية السريري.",l:"#tasks",at:NOW()-3*HOUR,r:0},{id:3,t:"تذكير",m:"الامتحان الشامل لأساسيات علم الأدوية متاح، ولك محاولتان.",l:"#exams",at:NOW()-DAY,r:0},{id:4,t:"تم إصدار شهادتك",m:"مبروك! صدرت شهادة «التداخلات الدوائية في الممارسة اليومية».",l:"#certs",at:NOW()-9*DAY,r:1},{id:5,t:"تم تأكيد الدفع",m:"تم تأكيد دفع 45$ لدورة أساسيات علم الأدوية السريري.",l:"#orders",at:NOW()-14*DAY,r:1}],
+   xp:1450,pts:640,red:[],act:{},
+   msgs:{i1:[{me:0,t:"أهلاً محمد، إن كان عندك سؤال عن محاضرة مثبطات ACE فأنا هنا.",at:NOW()-2*DAY},{me:1,t:"شكراً دكتورة، هل نستخدم Losartan مباشرة بعد ظهور السعال؟",at:NOW()-2*DAY+HOUR},{me:0,t:"نعم غالباً، بعد التأكد أن السعال من الدواء، ومع متابعة البوتاسيوم والكرياتينين.",at:NOW()-2*DAY+2*HOUR}],i2:[]},
+   posts:[{id:1,g:"c1",a:"أسماء الحداد",t:"هل لدى أحدكم جدول مختصر لتعديل جرعات المضادات الحيوية حسب CrCl؟",at:NOW()-5*HOUR,lk:7,me:0,cm:[["عبدالله المقطري","شاركته د. منى في مرفقات الفصل الثالث."]]},{id:2,g:"c2",a:"د. خالد العبسي",t:"تذكير: حلقة النقاش المباشرة اليوم. جهّزوا حالة من عملكم بدون بيانات تعريفية.",at:NOW()-1*HOUR,lk:15,me:0,cm:[]},{id:3,g:"c3",a:"ريم الأهدل",t:"وجدت اليوم Clarithromycin مع Atorvastatin في وصفة، تواصلت مع الطبيب وتم التعديل.",at:NOW()-2*DAY,lk:22,me:0,cm:[["د. منى الحكيمي","ممتاز يا ريم، هذا بالضبط هدف الدورة."]]}],
+   reviews:{c1:[["أسماء الحداد",5,"شرح واضح وحالات من الواقع."],["فيصل العريقي",5,"البطاقات والاختبارات بعد كل فصل مفيدة جداً."]]},
+   prefs:{email:1,wa:1,remind:1},nid:6};
+}
+let S; try{ S=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ S=null; }
+if(!S||!S.user) S=seed();
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const today=()=>new Date().toISOString().slice(0,10);
+function act(n=1){ const d=today(); S.act[d]=(S.act[d]||0)+n; }
+function addXP(n,why){ S.xp+=n; S.pts+=n; act(); save(); toast(`+${AR(n)} نقطة · ${why}`,"ok"); }
+function notify(t,m,l){ S.notifs.unshift({id:S.nid++,t,m,l,at:NOW(),r:0}); save(); }
+const enrolled=cid=>!!S.en[cid];
+const prog=cid=>{ const e=S.en[cid]; if(!e) return 0; return Math.round(e.done.length/CI[cid].L.length*100); };
+const unread=()=>S.notifs.filter(n=>!n.r).length;
+const level=()=>{ const lv=Math.floor(S.xp/500)+1; return {lv,cur:S.xp%500,need:500}; };
+function streak(){ let n=0; const d=new Date(); if(!S.act[today()]) d.setDate(d.getDate()-1); while(S.act[d.toISOString().slice(0,10)]&&n<999){ n++; d.setDate(d.getDate()-1); } return n; }
+/* seed activity for demo */
+if(!Object.keys(S.act).length){ for(let i=1;i<=6;i++){ const d=new Date(NOW()-i*DAY).toISOString().slice(0,10); S.act[d]=[3,5,2,6,4,1][i-1]; } save(); }
+
+/* ============ ui helpers ============ */
+function toast(m,k=""){ const el=document.createElement("div"); el.className="toast "+k; el.innerHTML=ico(k==="bad"?"info":k==="ok"?"check":"info")+`<span>${esc(m)}</span>`; $("#toasts").append(el); setTimeout(()=>el.remove(),3200); }
+function modal(html,wide){ $("#modal").innerHTML=`<div class="mb"><div class="md ${wide?"w":""}" role="dialog" aria-modal="true">${html}</div></div>`; const f=$("#modal .md button, #modal .md input, #modal .md a"); f&&f.focus(); }
+function closeModal(){ $("#modal").innerHTML=""; }
+async function copy(t){ try{ await navigator.clipboard.writeText(t); toast("تم النسخ","ok"); }catch(e){ modal(`<h2>انسخ النص</h2><p class="muted sm" style="margin:6px 0 10px">لم يسمح المتصفح بالنسخ التلقائي، انسخه يدوياً:</p><input type="text" readonly value="${esc(t)}" onclick="this.select()"><div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-close>تم</button></div>`); } }
+const initials=n=>n.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join(" ");
+const cover=(c,big)=>`<div class="cover" style="background:${c.bg};${big?"aspect-ratio:auto;min-height:100%":""}"><span class="cat">${esc(c.cat)}</span>${ico(c.ic)}${big?"":`<button class="hrt ${S.wish.includes(c.id)?"on":""}" data-wish="${c.id}" aria-label="المفضلة">${ico("heart")}</button>`}</div>`;
+const priceHtml=c=>c.price?`<span class="price">${money(c.price)}${c.old?`<s>${money(c.old)}</s>`:""}</span>`:`<span class="price" style="color:var(--ok)">مجانية</span>`;
+const stars=r=>`<span class="row" style="gap:3px;color:#d9a21b">${ico("star")}<b style="color:var(--ink);font-size:14px">${r}</b></span>`;
+function ccard(c){ const e=enrolled(c.id),p=prog(c.id); return `<article class="card cc">${cover(c)}<div class="bd"><h3><a href="#course-${c.id}">${esc(c.t)}</a></h3><span class="sm muted">${esc(INS[c.ins].n)}</span><div class="meta"><span>${ico("clock")}${AR(c.h)} ساعات</span><span>${ico("book")}${AR(c.L.length)} درساً</span><span>${ico("users")}${AR(c.st)}</span>${stars(c.r)}</div>${e?`<div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div><div class="row xs muted"><span>${AR(p)}% مكتمل</span></div><a class="btn sm" style="margin-top:auto" href="#learn-${c.id}-${S.en[c.id].last||c.L[0].id}">${p===100?"مراجعة الدورة":"متابعة التعلم"}</a>`:`<div class="row" style="margin-top:auto">${priceHtml(c)}<span class="sp"></span>${c.price?`<button class="btn sm ${S.cart.includes(c.id)?"ghost":"gold"}" data-cart="${c.id}">${S.cart.includes(c.id)?"في السلة":"أضف للسلة"}</button>`:`<button class="btn sm gold" data-free="${c.id}">سجّل مجاناً</button>`}</div>`}</div></article>`; }
+const empty=(ic,t,s,btn)=>`<div class="empty">${ico(ic)}<h3 style="color:var(--ink)">${esc(t)}</h3><p class="sm" style="margin-top:4px">${esc(s||"")}</p>${btn||""}</div>`;
+
+/* ============ shell ============ */
+const NAV=[["التعلّم",[["home","home","الرئيسية"],["my","book","دوراتي"],["catalog","grid","كتالوج الدورات"],["live","video","الجلسات المباشرة"],["recorded","play","الجلسات المسجلة"],["schedule","cal","جدول الحصص"]]],["التقييم",[["tasks","task","الواجبات"],["exams","exam","الامتحانات الشاملة"],["results","chart","نتائج التقييمات"],["certs","award","شهاداتي"],["xp","trophy","النقاط والإنجازات"]]],["التواصل",[["messages","chat","الرسائل"],["groups","users","مجتمع الدورات"],["notifs","bell","الإشعارات"]]],["حسابي",[["orders","bag","طلباتي وفواتيري"],["wish","heart","المفضلة"],["profile","user","الملف الشخصي"],["verify","shield","التحقق من شهادة"]]]];
+function shell(route,body,anim){
+  const lv=level(), total=Object.keys(S.en).length;
+  const cnt={notifs:unread(),tasks:pendingTasks().length};
+  return `<header class="top"><div class="in">
+   <a class="lg" href="#home" aria-label="الرئيسية"><img src="img/logo.png" alt="شعار ICMPSR"></a>
+   <a class="brand" href="#home"><b>بوابة المتدرّب</b><small>المركز الدولي للدراسات والأبحاث الطبية والصيدلانية · قسم التدريب والتعليم المستمر<i>International Center for Medical and Pharmaceutical Studies and Research</i></small></a>
+   <div class="acts">
+   <a class="ib hide-m" href="#catalog" aria-label="بحث في الدورات">${ico("search")}</a>
+   <a class="ib hide-s" href="#cart" aria-label="السلة">${ico("cart")}${S.cart.length?`<span class="bd">${AR(S.cart.length)}</span>`:""}</a>
+   <a class="ib" href="#notifs" aria-label="الإشعارات">${ico("bell")}${unread()?`<span class="bd">${AR(unread())}</span>`:""}</a>
+   <button class="av" data-act="menu" aria-label="قائمة الحساب">${esc(initials(S.user.name))}</button>
+   </div>
+  </div></header>
+  <div class="shell"><aside class="side" aria-label="القائمة">
+   <div class="me"><span class="av">${esc(initials(S.user.name))}</span><div style="flex:1"><b>${esc(S.user.name)}</b><span>${AR(total)} دورات · المستوى ${AR(lv.lv)}</span><div class="bar" style="margin-top:6px"><i style="width:${lv.cur/lv.need*100}%"></i></div></div></div>
+   ${NAV.map(([g,items])=>`<div class="navg">${g}</div>`+items.map(([r,ic,t])=>`<a class="nl ${route===r?"on":""}" href="#${r}">${ico(ic)}${t}${cnt[r]?`<span class="c">${AR(cnt[r])}</span>`:""}</a>`).join("")).join("")}
+   <button class="nl" data-act="logout" style="width:100%;border:0;background:none;cursor:pointer;margin-top:10px">${ico("out")}تسجيل الخروج</button>
+  </aside><main><div class="${anim?"view":""}">${body}</div><p class="foot">نسخة معاينة · البيانات تجريبية ومحفوظة في متصفحك حتى ربط قاعدة البيانات<br>© 2026 ICMPSR · قسم التدريب والتعليم المستمر<i>International Center for Medical and Pharmaceutical Studies and Research</i></p></main></div>
+  <nav class="bnav" aria-label="التنقل السفلي">
+   <a href="#home" class="${route==="home"?"on":""}">${ico("home")}الرئيسية</a>
+   <a href="#my" class="${route==="my"||route==="learn"?"on":""}">${ico("book")}دوراتي</a>
+   <a href="#catalog" class="${route==="catalog"?"on":""}">${ico("grid")}الدورات</a>
+   <a href="#notifs" class="${route==="notifs"?"on":""}">${ico("bell")}${unread()?`<span class="bd">${AR(unread())}</span>`:""}الإشعارات</a>
+   <button data-act="more">${ico("menu")}المزيد</button>
+  </nav>`;
+}
+function moreMenu(){ modal(`<div class="row"><h2>القائمة</h2><span class="sp"></span><button class="ib" style="background:var(--soft);color:var(--ink)" data-close aria-label="إغلاق">${ico("x")}</button></div>${NAV.map(([g,items])=>`<div class="navg">${g}</div><div class="grid g2" style="gap:6px">`+items.map(([r,ic,t])=>`<a class="nl" href="#${r}" data-close>${ico(ic)}${t}</a>`).join("")+"</div>").join("")}<button class="btn ghost" style="width:100%;margin-top:14px" data-act="logout">${ico("out")}تسجيل الخروج</button>`); }
+
+/* ============ views ============ */
+function pendingTasks(){ return C.flatMap(c=>enrolled(c.id)?c.L.filter(l=>l.ty==="a"&&!S.subs[l.id]):[]); }
+function liveList(){ return C.flatMap(c=>enrolled(c.id)?c.L.filter(l=>l.ty==="l"):[]).sort((a,b)=>a.at-b.at); }
+const liveState=l=>{ const n=NOW(); if(n<l.at) return "soon"; if(n<l.at+l.len*6e4) return "now"; return "past"; };
+
+function vHome(){
+  const lastC=Object.entries(S.en).filter(([c])=>prog(c)<100).sort((a,b)=>b[1].at-a[1].at)[0];
+  const c=lastC?CI[lastC[0]]:null, ll=c?LI[S.en[c.id].last]||c.L[0]:null;
+  const lv=level(), certs=S.certs.length, comp=Object.keys(S.en).filter(k=>prog(k)===100).length;
+  const hours=Object.keys(S.en).reduce((a,k)=>a+Math.round(CI[k].h*prog(k)/100),0);
+  const next=liveList().find(l=>liveState(l)!=="past");
+  const days=[...Array(7)].map((_,i)=>{ const d=new Date(NOW()-(6-i)*DAY); return [d.toLocaleDateString("ar-EG",{weekday:"short"}),S.act[d.toISOString().slice(0,10)]||0]; });
+  const mx=Math.max(1,...days.map(d=>d[1]));
+  const dl=[...pendingTasks().map(l=>({t:l.t,at:l.due,h:"#learn-"+l.cid+"-"+l.id,k:"واجب"})),...EXAMS.filter(e=>enrolled(e.cid)&&!(S.exams[e.id]||[]).some(a=>a.s/a.t*100>=e.pass)).map(e=>({t:e.t,at:null,h:"#exam-"+e.id,k:"امتحان"}))].slice(0,4);
+  const rec=C.filter(x=>!enrolled(x.id)).slice(0,3);
+  return `<section class="hero"><div class="row" style="align-items:center;gap:18px">
+   <div style="flex:1 1 320px"><p class="muted sm">أهلاً بعودتك</p><h1 style="color:#fff">${esc(S.user.name)}</h1>
+   ${c?`<p class="muted" style="margin-top:6px">تابع من حيث توقفت: <b style="color:#fff">${esc(ll.t)}</b> في «${esc(c.t)}»</p><div class="row" style="margin-top:14px"><a class="btn gold" href="#learn-${c.id}-${ll.id}">${ico("play")}استمر في التعلم</a><a class="btn ghost" style="color:#fff;border-color:#ffffff40" href="#catalog">تصفّح الدورات</a></div>`:`<p class="muted">ابدأ دورتك الأولى من الكتالوج.</p><a class="btn gold" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`}</div>
+   <div class="row" style="gap:14px">${c?`<div class="ring" style="--p:${prog(c.id)}"><b>${AR(prog(c.id))}%</b></div>`:""}<div><div class="row" style="gap:6px;color:var(--gold)">${ico("flame")}<b style="font-size:22px">${AR(streak())}</b></div><span class="muted sm">أيام متتالية</span></div><div><div class="row" style="gap:6px;color:var(--gold)">${ico("trophy")}<b style="font-size:22px">${AR(lv.lv)}</b></div><span class="muted sm">المستوى</span></div></div>
+  </div></section>
+  <div class="grid g4" style="margin-top:16px">
+   ${[["book","الدورات المسجلة",Object.keys(S.en).length,"#my"],["check","دورات مكتملة",comp,"#my"],["clock","ساعات تعلّم",hours,"#results"],["award","شهادات",certs,"#certs"]].map(([i,t,v,h])=>`<a class="card pad stat" href="${h}"><div class="ic">${ico(i)}</div><b class="num">${AR(v)}</b><span>${t}</span></a>`).join("")}
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card pad"><div class="row"><h2>${ico("video")} الجلسة القادمة</h2><span class="sp"></span><a class="sm" style="color:var(--blue)" href="#live">كل الجلسات</a></div>
+    ${next?`<div style="margin-top:12px"><b>${esc(next.t)}</b><p class="muted sm">${esc(CI[next.cid].t)} · ${esc(INS[CI[next.cid].ins].n)}</p><p class="sm" style="margin-top:6px">${fmtDT(next.at)}</p>${liveState(next)==="now"?`<div class="row" style="margin-top:10px"><span class="tag t-bad">● مباشر الآن</span><span class="sp"></span><button class="btn ok sm" data-join="${next.id}">${ico("video")}انضم الآن</button></div>`:`<div class="row" style="margin-top:10px"><span class="muted sm">تبدأ بعد</span><b class="cd" data-cd="${next.at}">${left(next.at-NOW())}</b></div>`}</div>`:empty("video","لا توجد جلسات قادمة","")}
+   </div>
+   <div class="card pad"><div class="row"><h2>${ico("task")} مطلوب منك</h2><span class="sp"></span><a class="sm" style="color:var(--blue)" href="#tasks">الواجبات</a></div>
+    <div class="list" style="margin-top:6px">${dl.length?dl.map(x=>`<a class="li" href="${x.h}"><span class="ic">${ico(x.k==="واجب"?"task":"exam")}</span><div style="flex:1"><b>${esc(x.t)}</b><span class="xs muted">${x.at?"آخر موعد: "+fmtDT(x.at):"متاح الآن"}</span></div><span class="tag ${x.k==="واجب"?"t-warn":"t-blue"}">${x.k}</span></a>`).join(""):empty("check","لا شيء مطلوب الآن","")}</div>
+   </div>
+   <div class="card pad"><h2>${ico("chart")} نشاطك هذا الأسبوع</h2><div class="bars">${days.map(([d,v])=>`<div><i style="height:${Math.max(6,v/mx*100)}%"></i><span>${d}</span></div>`).join("")}</div></div>
+   <div class="card pad"><div class="row"><h2>${ico("bell")} آخر الإشعارات</h2><span class="sp"></span><a class="sm" style="color:var(--blue)" href="#notifs">الكل</a></div><div class="list" style="margin-top:6px">${S.notifs.slice(0,3).map(n=>`<a class="li" href="${n.l||"#notifs"}" data-readn="${n.id}"><span class="ic">${ico("bell")}</span><div style="flex:1"><b>${esc(n.t)}${n.r?"":` <span class="tag t-gold">جديد</span>`}</b><span class="xs muted">${ago(n.at)}</span></div></a>`).join("")}</div></div>
+  </div>
+  ${rec.length?`<div class="ph" style="margin-top:26px"><div><h2>مقترحة لك</h2><p>دورات من المركز لم تسجّل فيها بعد</p></div><a class="btn ghost sm" href="#catalog">عرض الكل</a></div><div class="grid g3">${rec.map(ccard).join("")}</div>`:""}`;
+}
+let myTab="all",myQ="";
+function vMy(){
+  const ids=Object.keys(S.en); const f=ids.filter(k=>(myTab==="all"||(myTab==="done"?prog(k)===100:prog(k)<100))&&CI[k].t.includes(myQ));
+  return `<div class="ph"><div><h1>دوراتي</h1><p>${AR(ids.length)} دورات مسجّلة</p></div><a class="btn gold" href="#catalog">${ico("grid")}تصفّح المزيد</a></div>
+  <div class="row" style="margin-bottom:16px"><div class="chips">${[["all","الكل",ids.length],["prog","قيد التعلّم",ids.filter(k=>prog(k)<100).length],["done","مكتملة",ids.filter(k=>prog(k)===100).length]].map(([k,t,n])=>`<button class="chip ${myTab===k?"on":""}" data-mytab="${k}">${t} · ${AR(n)}</button>`).join("")}</div><span class="sp"></span><input type="search" id="myq" placeholder="ابحث في دوراتك" value="${esc(myQ)}" style="max-width:280px" aria-label="ابحث في دوراتك"></div>
+  ${f.length?`<div class="grid g3">${f.map(k=>ccard(CI[k])).join("")}</div>`:empty("book","لا توجد دورات هنا","",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`)}`;
+}
+let catQ="",catCat="الكل",catSort="pop",catLvl="الكل";
+function vCatalog(){
+  const cats=["الكل",...new Set(C.map(c=>c.cat))];
+  let f=C.filter(c=>(catCat==="الكل"||c.cat===catCat)&&(catLvl==="الكل"||c.lvl===catLvl)&&(c.t+c.d+INS[c.ins].n).includes(catQ));
+  f=[...f].sort((a,b)=>catSort==="pop"?b.st-a.st:catSort==="rate"?b.r-a.r:catSort==="low"?a.price-b.price:b.price-a.price);
+  return `<div class="ph"><div><h1>كتالوج الدورات</h1><p>دورات التعليم الطبي المستمر من قسم التدريب في المركز</p></div></div>
+  <div class="card pad" style="margin-bottom:16px"><div class="row"><div style="flex:1 1 260px;position:relative"><input type="search" id="catq" placeholder="ابحث باسم الدورة أو المدرب" value="${esc(catQ)}" aria-label="ابحث في الدورات"></div>
+   <select id="catlvl" style="max-width:160px" aria-label="المستوى">${["الكل","مبتدئ","متوسط","متقدم"].map(x=>`<option ${x===catLvl?"selected":""}>${x}</option>`).join("")}</select>
+   <select id="catsort" style="max-width:180px" aria-label="الترتيب">${[["pop","الأكثر تسجيلاً"],["rate","الأعلى تقييماً"],["low","السعر: الأقل"],["high","السعر: الأعلى"]].map(([k,t])=>`<option value="${k}" ${k===catSort?"selected":""}>${t}</option>`).join("")}</select></div>
+   <div class="chips" style="margin-top:12px">${cats.map(x=>`<button class="chip ${x===catCat?"on":""}" data-cat="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>
+  <p class="sm muted" style="margin-bottom:10px">${AR(f.length)} دورة</p>
+  ${f.length?`<div class="grid g3">${f.map(ccard).join("")}</div>`:empty("search","لا توجد نتائج","جرّب كلمة أخرى")}`;
+}
+let cTab="content";
+function vCourse(id){
+  const c=CI[id]; if(!c) return empty("info","الدورة غير موجودة","");
+  const e=enrolled(id), ins=INS[c.ins], rv=S.reviews[id]||[];
+  return `<a class="sm" style="color:var(--blue)" href="#catalog">→ كتالوج الدورات</a>
+  <div class="card" style="overflow:hidden;margin-top:10px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)" id="chero">
+   <div class="pad" style="padding:clamp(18px,3vw,30px)"><span class="tag t-gold">${esc(c.cat)} · ${esc(c.lvl)}</span><h1 style="margin-top:10px">${esc(c.t)}</h1><p class="muted" style="margin-top:8px">${esc(c.d)}</p>
+    <div class="meta" style="margin-top:12px;font-size:14px"><span>${ico("user")}${esc(ins.n)}</span><span>${ico("clock")}${AR(c.h)} ساعات</span><span>${ico("book")}${AR(c.L.length)} درساً</span><span>${ico("users")}${AR(c.st)} متدرّب</span>${stars(c.r)}<span>${ico("award")}شهادة معتمدة</span></div>
+    <div class="row" style="margin-top:18px">${e?`<a class="btn gold" href="#learn-${id}-${S.en[id].last||c.L[0].id}">${ico("play")}${prog(id)===100?"مراجعة الدورة":"متابعة التعلم"}</a><span class="tag t-ok">مسجّل · ${AR(prog(id))}%</span>`:`${priceHtml(c)}${c.price?`<button class="btn gold" data-buy="${id}">${ico("cart")}اشترك الآن</button><button class="btn ghost" data-cart="${id}">${S.cart.includes(id)?"في السلة ✓":"أضف للسلة"}</button>`:`<button class="btn gold" data-free="${id}">سجّل مجاناً</button>`}<button class="btn ghost" data-wish="${id}">${ico("heart")}${S.wish.includes(id)?"في المفضلة":"المفضلة"}</button>`}</div>
+   </div>${cover(c,1)}
+  </div>
+  <div class="tabs" style="margin-top:18px" role="tablist">${[["content","محتوى الدورة"],["about","عن الدورة"],["ins","المدرب"],["rev","التقييمات"],["faq","الأسئلة الشائعة"]].map(([k,t])=>`<button class="tab ${cTab===k?"on":""}" data-ctab="${k}" role="tab">${t}</button>`).join("")}</div>
+  <div class="card pad">${
+   cTab==="content"?c.ch.map((ch,i)=>`<details ${i===0?"open":""} style="border-bottom:1px solid var(--line);padding:6px 0"><summary style="cursor:pointer;font-weight:700;padding:8px 0;min-height:40px">الفصل ${AR(i+1)}: ${esc(ch.t)} <span class="muted xs">· ${AR(ch.ls.length)} دروس</span></summary>${ch.ls.map(l=>`<div class="li" style="padding:8px 0"><span class="ic">${ico(TYPES[l.ty][1])}</span><div style="flex:1"><b style="font-weight:600">${esc(l.t)}</b><span class="xs muted">${TYPES[l.ty][0]}${l.dur&&l.ty==="v"?" · "+AR(l.dur)+" دقيقة":""}</span></div>${l.free&&!e?`<a class="tag t-ok" href="#learn-${id}-${l.id}">معاينة مجانية</a>`:e?"":ico("lock")}</div>`).join("")}</details>`).join("")
+   :cTab==="about"?`<h3>ماذا ستتعلم</h3><ul style="margin:10px 0 0;padding-inline-start:20px">${c.o.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3 style="margin-top:16px">لمن هذه الدورة</h3><p class="muted" style="margin-top:6px">للصيادلة والأطباء وطلاب السنوات الأخيرة والكوادر الصحية الراغبة في التعليم المستمر.</p><h3 style="margin-top:16px">الشهادة</h3><p class="muted" style="margin-top:6px">تصدر شهادة إتمام برقم تحقق فريد بعد إكمال كل الدروس.</p>`
+   :cTab==="ins"?`<div class="row" style="gap:14px"><span class="av" style="width:64px;height:64px;font-size:20px">${esc(initials(ins.n.replace("د. ","")))}</span><div><h3>${esc(ins.n)}</h3><p class="muted sm">${esc(ins.t)}</p></div></div><p style="margin-top:12px">${esc(ins.b)}</p>${e?`<a class="btn ghost sm" style="margin-top:12px" href="#messages" data-chat="${c.ins}">${ico("chat")}راسل المدرب</a>`:""}`
+   :cTab==="rev"?`<div class="row"><b style="font-size:30px">${c.r}</b>${stars(c.r)}<span class="muted sm">من ${AR(Math.round(c.st/9))} تقييماً</span></div><div class="list" style="margin-top:10px">${rv.map(([n,s,t])=>`<div class="li" style="align-items:start"><span class="av" style="width:38px;height:38px;font-size:13px">${esc(initials(n))}</span><div><b>${esc(n)} <span style="color:#d9a21b">${"★".repeat(s)}</span></b><p class="sm">${esc(t)}</p></div></div>`).join("")||`<p class="muted sm">لا توجد تقييمات مكتوبة بعد.</p>`}</div>${e?`<form id="revf" style="margin-top:14px"><label class="f" for="revt">أضف تقييمك</label><div class="row"><select id="revs" style="max-width:120px" aria-label="عدد النجوم">${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)}</option>`).join("")}</select><input type="text" id="revt" placeholder="ما رأيك في الدورة؟" style="flex:1"><button class="btn">إرسال</button></div></form>`:`<p class="muted sm" style="margin-top:10px">التقييم متاح بعد التسجيل في الدورة.</p>`}`
+   :`${[["هل أحتاج حضوراً في وقت محدد؟","لا، الدروس المسجلة متاحة في أي وقت، والجلسات المباشرة تُسجَّل لمن فاتته."],["كيف أدفع من اليمن أو مصر؟","عبر الكريمي أو حوالة محلية أو InstaPay أو فودافون كاش برفع الإيصال، أو بالبطاقة البنكية."],["متى تصدر الشهادة؟","فور إكمال كل الدروس، وتظهر في «شهاداتي» برقم تحقق."],["هل يمكنني تنزيل الفيديو؟","لا، المحتوى محمي ويُشاهد داخل البوابة فقط."]].map(([q,a])=>`<details style="border-bottom:1px solid var(--line);padding:6px 0"><summary style="cursor:pointer;font-weight:700;padding:8px 0;min-height:40px">${q}</summary><p class="muted" style="padding-bottom:8px">${a}</p></details>`).join("")}`
+  }</div>`;
+}
+/* ---------- player ---------- */
+let pTab="about", qState=null, pdfPage=1, cardIx=0, cardFlip=false, askLog=[];
+function isLocked(c,l){ if(!enrolled(c.id)) return !l.free; if(l.ty==="l"||l.ty==="a") return false; const done=S.en[c.id].done, i=c.L.indexOf(l), f=c.L.findIndex(x=>!done.includes(x.id)); return f!==-1&&i>f&&!done.includes(l.id); }
+function vLearn(cid,lid){
+  const c=CI[cid]; if(!c) return empty("info","الدورة غير موجودة","");
+  const l=LI[lid]||c.L[0]; const e=enrolled(cid);
+  if(!e&&!l.free) { location.hash="#course-"+cid; return ""; }
+  if(e){ S.en[cid].last=l.id; save(); }
+  const done=e?S.en[cid].done:[], i=c.L.indexOf(l), p=prog(cid), locked=isLocked(c,l);
+  const prev=c.L[i-1], next=c.L[i+1];
+  return `<div class="player"><div class="pmain">
+   <div class="ptop"><a class="ib" style="background:var(--soft);color:var(--ink)" href="#my" aria-label="رجوع">${ico("x")}</a><div style="flex:1"><b class="sm">${esc(c.t)}</b><div class="bar" style="margin-top:4px"><i style="width:${p}%"></i></div></div><span class="tag t-gold num">${AR(p)}%</span><span class="xs muted num hide-m">${AR(i+1)}/${AR(c.L.length)}</span></div>
+   ${locked?`<div class="stage"><div style="text-align:center;padding:20px">${ico("lock")}<h3 style="margin-top:8px">هذا الدرس مقفل</h3><p class="sm" style="color:#c9d3ea">أكمل الدروس السابقة أولاً لفتحه.</p></div></div>`:lessonBody(c,l)}
+   <div class="ssub"><p class="xs muted">${esc(c.ch[l.ci].t)} · الدرس ${AR(i+1)} من ${AR(c.L.length)} · ${TYPES[l.ty][0]}</p><h2 style="margin-top:4px">${esc(l.t)}</h2>
+    <div class="row" style="margin-top:12px">${e&&!locked?(done.includes(l.id)?`<span class="btn ok sm" aria-disabled="true">${ico("check")}مكتمل</span>`:(["q","a"].includes(l.ty)?`<span class="tag t-blue">يكتمل بعد ${l.ty==="q"?"اجتياز الاختبار":"تسليم الواجب"}</span>`:`<button class="btn sm" data-done="${l.id}">${ico("check")}تم، أكملت الدرس</button>`)):""}
+     ${e?`<button class="btn ghost sm" data-bm="${l.id}" aria-pressed="${S.bm.includes(l.id)}">${ico("bookmark")}${S.bm.includes(l.id)?"محفوظ":"حفظ"}</button>`:""}<button class="btn ghost sm" data-share="${cid}">${ico("share")}مشاركة</button><span class="sp"></span>
+     ${prev?`<a class="btn ghost sm" href="#learn-${cid}-${prev.id}">${ico("prev")}السابق</a>`:""}${next?`<a class="btn sm gold" href="#learn-${cid}-${next.id}">التالي${ico("next")}</a>`:""}</div>
+    <div class="tabs" style="margin-top:16px">${[["about","عن الدرس"],["notes","ملاحظاتي"],["files","المرفقات"],["ask","اسأل المساعد"]].map(([k,t])=>`<button class="tab ${pTab===k?"on":""}" data-ptab="${k}">${t}</button>`).join("")}</div>
+    <div id="ptab">${playerTab(c,l)}</div>
+   </div></div>
+   <aside class="plist" aria-label="محتوى الدورة"><div class="pad" style="border-bottom:1px solid var(--line)"><b>محتوى الدورة</b><p class="xs muted">${AR(done.length)} من ${AR(c.L.length)} مكتمل</p></div>
+    ${c.ch.map((ch,ci)=>{ const dn=ch.ls.filter(x=>done.includes(x.id)).length; return `<div class="ch"><div class="chh"><span style="flex:1">${AR(ci+1)}. ${esc(ch.t)}</span><span class="xs muted num">${AR(dn)}/${AR(ch.ls.length)}</span></div>${ch.ls.map(x=>{ const lk=isLocked(c,x); return `<a class="ls ${x.id===l.id?"on":""} ${lk?"lock":""}" href="#learn-${cid}-${x.id}"><span class="st ${done.includes(x.id)?"d":""}">${done.includes(x.id)?ico("check"):lk?ico("lock"):""}</span><span style="flex:1"><span style="display:block">${esc(x.t)}</span><small>${ico(TYPES[x.ty][1])}${TYPES[x.ty][0]}${x.dur&&x.ty==="v"?" · "+AR(x.dur)+" د":""}${x.free?" · مجاني":""}</small></span></a>`; }).join("")}</div>`; }).join("")}
+   </aside></div>`;
+}
+function lessonBody(c,l){
+  const wm=`<div class="wm">${esc(S.user.email)} · ${esc(S.user.name)}</div>`;
+  if(l.ty==="v") return `<div class="stage"><video id="vid" src="img/lesson.mp4" poster="img/poster.webp" controls controlsList="nodownload" disablePictureInPicture playsinline oncontextmenu="return false" data-l="${l.id}"></video>${wm}</div>`;
+  if(l.ty==="f") return `<div class="pdfv"><div class="row" style="color:#fff;width:100%"><b>${ico("file")} ملزمة المحاضرة</b><span class="sp"></span><span class="tag" style="background:#0006;color:#fff">التنزيل غير مسموح</span></div><img src="img/slide${pdfPage}.webp" alt="صفحة ${pdfPage}"><div class="row" style="color:#fff"><button class="btn sm ghost" style="color:#fff;border-color:#ffffff55" data-pdf="-1" ${pdfPage<=1?"disabled":""}>${ico("prev")}السابقة</button><span class="num">صفحة ${AR(pdfPage)} من ${AR(5)}</span><button class="btn sm ghost" style="color:#fff;border-color:#ffffff55" data-pdf="1" ${pdfPage>=5?"disabled":""}>التالية${ico("next")}</button></div></div>`;
+  if(l.ty==="k"){ const cs=CARDS[c.id]||CARDS.c1, cd=cs[cardIx%cs.length]; return `<div class="pad" style="background:var(--soft)"><div class="flash ${cardFlip?"fl":""}" data-flip tabindex="0" role="button" aria-label="اقلب البطاقة"><div class="fi"><div class="fa">${esc(cd[0])}</div><div class="fb">${esc(cd[1])}</div></div></div><div class="row" style="margin-top:12px"><span class="muted sm">بطاقة ${AR(cardIx%cs.length+1)} من ${AR(cs.length)} · اضغط البطاقة لقلبها</span><span class="sp"></span><button class="btn ghost sm" data-card="again">راجعها لاحقاً</button><button class="btn sm" data-card="know">عرفتها</button></div></div>`; }
+  if(l.ty==="q") return `<div class="pad" style="background:var(--soft)" id="quizbox">${quizHtml(c,l)}</div>`;
+  if(l.ty==="l"){ const st=liveState(l); return `<div class="stage" style="background:radial-gradient(500px 260px at 70% 20%,#244f9e,transparent),#06132e"><div style="text-align:center;padding:20px">${ico("video")}<h2 style="color:#fff;margin-top:6px">${esc(l.t)}</h2><p style="color:#c9d3ea" class="sm">${fmtDT(l.at)} · ${AR(l.len)} دقيقة · Zoom</p>${st==="now"?`<p style="margin:10px 0"><span class="tag t-bad">● مباشر الآن</span></p><button class="btn ok" data-join="${l.id}">${ico("video")}انضم الآن</button>`:st==="soon"?`<p style="color:#c9d3ea;margin-top:12px" class="sm">تبدأ بعد</p><p class="cd" style="font-size:30px;color:var(--gold)" data-cd="${l.at}">${left(l.at-NOW())}</p><p class="xs" style="color:#c9d3ea">يظهر زر الانضمام وقت الجلسة</p>`:`<p style="margin:10px 0"><span class="tag t-blue">انتهت الجلسة</span></p><button class="btn gold" data-rec="${l.id}">${ico("play")}شاهد التسجيل</button>`}</div></div>`; }
+  if(l.ty==="a"){ const sub=S.subs[l.id]; return `<div class="pad" style="background:var(--soft)"><span class="tag ${sub?(sub.grade!=null?"t-ok":"t-blue"):l.due<NOW()?"t-bad":"t-warn"}">${sub?(sub.grade!=null?`مُقيَّم: ${AR(sub.grade)} من ${AR(sub.of)}`:"تم التسليم · بانتظار التقييم"):l.due<NOW()?"انتهى الموعد":"آخر موعد: "+fmtDT(l.due)}</span>
+   <h3 style="margin-top:10px">نص الواجب</h3><p style="margin-top:6px">${l.cid==="c2"?"مريض 70 سنة، وزنه 60 كغ، كرياتينين 1.8 mg/dL. احسب تصفية الكرياتينين بمعادلة Cockcroft-Gault، واقترح جرعة Vancomycin المناسبة مع خطة المتابعة.":"مريضة 67 سنة على Warfarin بجرعة ثابتة وINR مستقر، بدأت Ciprofloxacin لالتهاب بولي. ما التداخل المتوقع؟ وكيف تعدّل خطة متابعة INR؟"}</p>
+   ${sub?`<div class="box" style="margin-top:12px;background:var(--card)"><b class="sm">إجابتك</b><p style="margin-top:4px">${esc(sub.text)}</p>${sub.file?`<p class="sm muted" style="margin-top:6px">${ico("file")} ${esc(sub.file)}</p>`:""}<p class="xs muted" style="margin-top:6px">سُلّمت ${ago(sub.at)}</p>${sub.fb?`<p class="sm" style="margin-top:8px;color:var(--ok)"><b>ملاحظة المدرب:</b> ${esc(sub.fb)}</p>`:""}</div>`:`<form id="subf" style="margin-top:10px"><label class="f" for="subt">إجابتك</label><textarea id="subt" placeholder="اكتب إجابتك هنا…"></textarea><label class="f" for="subfile">أو ارفع ملف الحل (صورة أو PDF)</label><input type="file" id="subfile" accept="image/*,.pdf"><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn gold">${ico("upload")}تسليم الواجب</button></div></form>`}</div>`; }
+  return "";
+}
+function quizHtml(c,l){
+  const qs=QB[c.id]||QB.c1, prev=S.quiz[l.id];
+  if(!qState||qState.l!==l.id) qState={l:l.id,i:0,a:[],done:false};
+  if(!qState.started) return `<div style="text-align:center;padding:16px"><div class="stat" style="display:inline-block"><div class="ic" style="margin:0 auto 8px;background:var(--goldbg);color:var(--gold2)">${ico("exam")}</div></div><h2>${esc(l.t)}</h2><p class="muted sm" style="margin-top:4px">${AR(qs.length)} أسئلة اختيار من متعدد · النجاح من 60%</p>${prev?`<p style="margin-top:8px"><span class="tag ${prev.s/prev.t>=.6?"t-ok":"t-bad"}">آخر نتيجة: ${AR(prev.s)} من ${AR(prev.t)}</span></p>`:""}<button class="btn gold" style="margin-top:14px" data-q="start">${prev?"أعد الاختبار":"ابدأ الاختبار"}</button></div>`;
+  if(qState.done){ const s=qState.a.filter((a,i)=>a===qs[i][2]).length, ok=s/qs.length>=.6; return `<div style="text-align:center"><div class="ring" style="--p:${Math.round(s/qs.length*100)};margin:0 auto"><b style="background:var(--card);color:var(--ink)">${AR(Math.round(s/qs.length*100))}%</b></div><h2 style="margin-top:10px">${ok?"أحسنت! اجتزت الاختبار":"لم تجتز هذه المرة"}</h2><p class="muted">${AR(s)} إجابات صحيحة من ${AR(qs.length)}</p></div><div style="margin-top:14px">${qs.map((q,i)=>`<div class="box" style="margin-top:10px;background:var(--card)"><b>${AR(i+1)}. ${esc(q[0])}</b><p class="sm" style="margin-top:6px;color:${qState.a[i]===q[2]?"var(--ok)":"var(--bad)"}">${qState.a[i]===q[2]?"✓ صحيح":"✗ إجابتك: "+esc(q[1][qState.a[i]]??"—")}</p><p class="sm" style="margin-top:4px"><b>الصحيح:</b> ${esc(q[1][q[2]])}</p><p class="sm muted" style="margin-top:4px">${esc(q[3])}</p></div>`).join("")}</div><div class="row" style="margin-top:14px;justify-content:center"><button class="btn ghost" data-q="start">أعد الاختبار</button></div>`; }
+  const q=qs[qState.i], sel=qState.a[qState.i];
+  return `<div class="row"><span class="tag t-blue">سؤال ${AR(qState.i+1)} من ${AR(qs.length)}</span><span class="sp"></span><div class="bar" style="width:140px"><i style="width:${(qState.i)/qs.length*100}%"></i></div></div><h3 style="margin-top:12px;font-size:19px">${esc(q[0])}</h3>${q[1].map((o,k)=>`<button class="qopt ${sel===k?"sel":""}" data-opt="${k}"><span class="k">${"أبج"[k]}</span><span>${esc(o)}</span></button>`).join("")}<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-q="back" ${qState.i===0?"disabled":""}>السابق</button><span class="sp"></span><button class="btn gold" data-q="next" ${sel==null?"disabled":""}>${qState.i===qs.length-1?"إنهاء وإرسال":"التالي"}</button></div>`;
+}
+const ASK=[[/سعال|cough|براديكينين/i,"السعال مع مثبطات ACE سببه تراكم Bradykinin لأن الإنزيم نفسه يكسّره. إن كان مزعجاً نتحوّل عادةً إلى ARB مثل Losartan."],[/بوتاسيوم|potassium|k\+/i,"تابع البوتاسيوم والكرياتينين خلال 1–2 أسبوع من البدء أو رفع الجرعة، خاصة مع مدرّات حافظة للبوتاسيوم."],[/حمل|pregnan/i,"مثبطات ACE وARBs ممنوعة في الحمل لخطرها على كلى الجنين. البدائل الشائعة: Labetalol أو Nifedipine حسب تقييم الطبيب."],[/warfarin|وارفارين|inr/i,"Warfarin يتأثر بأدوية كثيرة عبر CYP2C9. عند إضافة دواء متداخل نعيد قياس INR خلال 3–5 أيام."],[/جرعة|dose|كلى|كلوي/i,"نحسب تصفية الكرياتينين بمعادلة Cockcroft-Gault ثم نرجع إلى جدول تعديل الجرعة الموجود في مرفقات الفصل الثالث."]];
+function playerTab(c,l){
+  if(pTab==="notes") return `<label class="f" for="note">ملاحظاتك على هذا الدرس (تُحفظ تلقائياً)</label><textarea id="note" data-note="${l.id}" placeholder="اكتب ملاحظاتك…">${esc(S.notes[l.id]||"")}</textarea><p class="xs muted" id="notesaved" style="margin-top:4px">${S.notes[l.id]?"محفوظة":""}</p>`;
+  if(pTab==="files") return `<div class="list">${[["ملخص المحاضرة.pdf","1.2 MB"],["جدول تعديل الجرعات.pdf","340 KB"],["مراجع الفصل.docx","85 KB"]].map(([n,s])=>`<div class="li"><span class="ic">${ico("file")}</span><div style="flex:1"><b>${n}</b><span class="xs muted">${s}</span></div><button class="btn ghost sm" data-file="${n}">${ico("eye")}عرض</button></div>`).join("")}</div>`;
+  if(pTab==="ask") return `<p class="sm muted">لم تفهم جزءاً من الدرس؟ اسأل المساعد الذكي، ويجيب من محتوى الدورة.</p><div class="chat" id="askchat" style="margin-top:10px">${askLog.map(m=>`<div class="msg ${m.me?"me":"them"}">${esc(m.t)}</div>`).join("")||`<div class="msg them">مرحباً! جرّب أن تسأل: «لماذا يحدث السعال مع Enalapril؟»</div>`}</div><form id="askf" class="row" style="margin-top:10px"><input type="text" id="askq" placeholder="اكتب سؤالك…" style="flex:1" aria-label="سؤالك"><button class="btn">${ico("send")}اسأل</button></form>`;
+  return `<p>${esc(c.d)}</p><div class="grid g4" style="margin-top:14px">${[["clock","المدة",l.dur?AR(l.dur)+" دقيقة":"—"],["book","القسم",c.ch[l.ci].t],["chart","تقدّمك",AR(prog(c.id))+"%"],["user","المدرب",INS[c.ins].n]].map(([i,t,v])=>`<div class="card pad stat" style="box-shadow:none"><div class="ic">${ico(i)}</div><b style="font-size:15px">${esc(v)}</b><span>${t}</span></div>`).join("")}</div>`;
+}
+function completeLesson(lid,silent){
+  const l=LI[lid], e=S.en[l.cid]; if(!e||e.done.includes(lid)) return;
+  e.done.push(lid); addXP(l.ty==="q"?40:l.ty==="a"?50:20,"إكمال درس");
+  if(e.done.length===CI[l.cid].L.length&&!S.certs.some(x=>x.cid===l.cid)){ const no="ICM-2026-"+String(4800+S.certs.length*37+Math.floor(Math.random()*30)).padStart(6,"0"); S.certs.unshift({no,cid:l.cid,at:NOW(),g:90}); e.doneAt=NOW(); notify("تم إصدار شهادتك","مبروك! صدرت شهادة «"+CI[l.cid].t+"».","#certs"); S.xp+=200; S.pts+=200; save(); setTimeout(()=>{ modal(`<div style="text-align:center"><div class="ring" style="--p:100;margin:0 auto"><b style="background:var(--card);color:var(--gold2)">${ico("award")}</b></div><h2 style="margin-top:12px">مبروك! أكملت الدورة</h2><p class="muted" style="margin-top:6px">صدرت شهادتك لدورة «${esc(CI[l.cid].t)}» برقم ${no}، وحصلت على 200 نقطة.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn gold" href="#certs" data-close>عرض الشهادة</a><button class="btn ghost" data-close>لاحقاً</button></div></div>`); },400); }
+  save(); if(!silent) render();
+}
+/* ---------- other views ---------- */
+function vCart(){
+  const items=S.cart.map(id=>CI[id]); const sub=items.reduce((a,c)=>a+c.price,0); const cp=S.coupon&&COUPONS[S.coupon]?S.coupon:null; const disc=cp?Math.round(sub*COUPONS[cp]*100)/100:0;
+  return `<div class="ph"><div><h1>سلة المشتريات</h1><p>${AR(items.length)} عناصر</p></div></div>
+  ${items.length?`<div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start" id="cartg"><div class="card pad list">${items.map(c=>`<div class="li"><span class="ic" style="background:${c.bg};color:#fff">${ico(c.ic)}</span><div style="flex:1"><b>${esc(c.t)}</b><span class="xs muted">${esc(INS[c.ins].n)} · ${AR(c.h)} ساعات</span></div><b class="num">${money(c.price)}</b><button class="ib" style="background:var(--soft);color:var(--bad)" data-uncart="${c.id}" aria-label="حذف">${ico("x")}</button></div>`).join("")}</div>
+   <div class="card pad"><h2>ملخص الطلب</h2><form id="cpf" class="row" style="margin-top:12px"><input type="text" id="cpi" placeholder="كود الخصم" value="${esc(cp||"")}" style="flex:1" aria-label="كود الخصم"><button class="btn ghost">تطبيق</button></form><p class="xs muted" style="margin-top:4px">جرّب: ICMPSR10</p>
+    <table style="margin-top:10px"><tr><td>المجموع</td><td class="n num">${money(sub)}</td></tr>${cp?`<tr><td>خصم ${esc(cp)}</td><td class="n num" style="color:var(--ok)">− ${money(disc)}</td></tr>`:""}<tr><td><b>الإجمالي</b></td><td class="n num"><b>${money(sub-disc)}</b></td></tr></table>
+    <a class="btn gold" style="width:100%;margin-top:14px" href="#checkout">متابعة الدفع</a></div></div>`:empty("cart","سلتك فارغة","أضف دورات من الكتالوج",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`)}`;
+}
+let payM="kuraimi", receipt=null;
+const PAYS={kuraimi:["بنك الكريمي","تحويل إلى حساب المركز في الكريمي ثم ارفع الإيصال","manual"],hawala:["حوالة محلية","حوالة عبر شركات الصرافة باسم المركز","manual"],instapay:["InstaPay","تحويل لحساب المركز في مصر","manual"],vodafone:["فودافون كاش","تحويل لمحفظة المركز","manual"],card:["بطاقة بنكية","Visa وMastercard عبر بوابة دفع آمنة","card"]};
+function vCheckout(){
+  if(!S.cart.length) return empty("cart","لا توجد عناصر للدفع","",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`);
+  const sub=S.cart.reduce((a,id)=>a+CI[id].price,0), cp=S.coupon&&COUPONS[S.coupon]?S.coupon:null, total=Math.round((sub-(cp?sub*COUPONS[cp]:0))*100)/100, m=PAYS[payM];
+  return `<a class="sm" style="color:var(--blue)" href="#cart">→ السلة</a><div class="ph" style="margin-top:8px"><div><h1>الدفع</h1><p>اختر طريقة الدفع المناسبة لك</p></div><span class="tag t-ok">${ico("shield")}دفع آمن</span></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start" id="cartg">
+   <div class="card pad"><div class="grid g2" style="gap:8px">${Object.entries(PAYS).map(([k,[t,d]])=>`<button class="role ${payM===k?"on":""}" data-pay="${k}" style="margin:0"><span class="ic">${ico(k==="card"?"bag":"upload")}</span><span><b style="display:block">${t}</b><span class="xs muted">${d}</span></span></button>`).join("")}</div>
+   ${m[2]==="manual"?`<form id="payf" style="margin-top:16px"><div class="box"><b>بيانات التحويل</b><p class="sm muted" style="margin-top:4px">تظهر هنا بيانات حساب المركز كما يضبطها مدير المنصة. المبلغ المطلوب: <b class="num" style="color:var(--ink)">${money(total)}</b></p></div>
+     <label class="f" for="pref">رقم العملية / المرجع</label><input type="text" id="pref" placeholder="مثال: KR-123456" required>
+     <label class="f" for="prec">صورة الإيصال (صورة أو PDF، حتى 8MB)</label><input type="file" id="prec" accept="image/*,.pdf">${receipt?`<p class="sm" style="color:var(--ok);margin-top:6px">${ico("check")} ${esc(receipt)}</p>`:""}
+     <button class="btn gold" style="width:100%;margin-top:16px">إرسال طلب الدفع للمراجعة</button><p class="xs muted" style="margin-top:6px">يراجع فريق المركز الإيصال ويفعّل الدورة، وتصلك رسالة عند الموافقة.</p></form>`
+   :`<div class="box" style="margin-top:16px;text-align:center"><p class="sm muted">ستنتقل إلى صفحة بوابة الدفع الآمنة لإدخال بيانات البطاقة، ثم تعود إلى هنا.</p><button class="btn gold" style="margin-top:12px" data-cardpay>${ico("shield")}ادفع ${money(total)}</button></div>`}
+   </div>
+   <div class="card pad"><h2>طلبك</h2><div class="list" style="margin-top:8px">${S.cart.map(id=>`<div class="li"><span style="flex:1" class="sm">${esc(CI[id].t)}</span><b class="num">${money(CI[id].price)}</b></div>`).join("")}</div><table style="margin-top:6px">${cp?`<tr><td>خصم ${esc(cp)}</td><td class="n num" style="color:var(--ok)">− ${money(sub-total)}</td></tr>`:""}<tr><td><b>الإجمالي</b></td><td class="n num"><b>${money(total)}</b></td></tr></table></div>
+  </div>`;
+}
+function placeOrder(method,ref,manual){
+  const sub=S.cart.reduce((a,id)=>a+CI[id].price,0), cp=S.coupon&&COUPONS[S.coupon]?S.coupon:null, total=Math.round((sub-(cp?sub*COUPONS[cp]:0))*100)/100;
+  const o={id:"ORD-"+(10600+S.orders.length*7),items:[...S.cart],sub,disc:Math.round((sub-total)*100)/100,total,method,status:manual?"قيد المراجعة":"مكتمل",at:NOW(),ref,receipt};
+  S.orders.unshift(o); S.cart=[]; S.coupon=null; receipt=null;
+  if(manual){ notify("تم استلام طلب الدفع","طلبك "+o.id+" قيد المراجعة. سيُفعَّل خلال دقائق.","#orders"); save(); modal(`<div style="text-align:center"><div class="ring" style="--p:60;margin:0 auto"><b style="background:var(--card);color:var(--gold2)">${ico("clock")}</b></div><h2 style="margin-top:12px">تم إرسال طلب الدفع</h2><p class="muted" style="margin-top:6px">رقم الطلب ${o.id}. يراجع فريق المركز الإيصال الآن، وستصلك رسالة عند التفعيل.</p><a class="btn gold" style="margin-top:16px" href="#orders" data-close>متابعة الطلب</a></div>`); setTimeout(()=>approve(o.id),6000); }
+  else { activate(o); modal(`<div style="text-align:center"><div class="ring" style="--p:100;margin:0 auto"><b style="background:var(--card);color:var(--ok)">${ico("check")}</b></div><h2 style="margin-top:12px">تم الدفع بنجاح</h2><p class="muted" style="margin-top:6px">تم تفعيل ${AR(o.items.length)} دورة في حسابك.</p><a class="btn gold" style="margin-top:16px" href="#my" data-close>اذهب إلى دوراتي</a></div>`); }
+  render();
+}
+function activate(o){ o.items.forEach(id=>{ if(!S.en[id]) S.en[id]={done:[],at:NOW(),last:CI[id].L[0].id}; S.wish=S.wish.filter(x=>x!==id); }); notify("تم تفعيل دوراتك","تم تأكيد الدفع للطلب "+o.id+" وتفعيل الدورات.","#my"); addXP(30,"شراء دورة"); }
+function approve(id){ const o=S.orders.find(x=>x.id===id); if(!o||o.status!=="قيد المراجعة") return; o.status="مكتمل"; activate(o); save(); toast("تمت الموافقة على طلبك وتفعيل الدورة","ok"); render(); }
+function vLive(){
+  const ls=liveList(); const g={now:ls.filter(l=>liveState(l)==="now"),soon:ls.filter(l=>liveState(l)==="soon"),past:ls.filter(l=>liveState(l)==="past")};
+  const row=l=>{ const st=liveState(l), c=CI[l.cid]; return `<div class="card pad row" style="gap:14px"><span class="ic" style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:${c.bg};color:#fff;flex:none">${ico("video")}</span><div style="flex:1 1 220px"><b>${esc(l.t)}</b><p class="sm muted">${esc(c.t)} · ${esc(INS[c.ins].n)}</p><p class="sm">${fmtDT(l.at)} · ${AR(l.len)} دقيقة · Zoom</p></div>${st==="now"?`<span class="tag t-bad">● مباشر الآن</span><button class="btn ok" data-join="${l.id}">${ico("video")}انضم الآن</button>`:st==="soon"?`<div style="text-align:center"><span class="xs muted">تبدأ بعد</span><b class="cd" style="display:block" data-cd="${l.at}">${left(l.at-NOW())}</b></div><button class="btn ghost sm" data-remind="${l.id}">${ico("bell")}ذكّرني</button>`:`<button class="btn gold sm" data-rec="${l.id}">${ico("play")}التسجيل</button>`}</div>`; };
+  return `<div class="ph"><div><h1>الجلسات المباشرة</h1><p>حصص Zoom مع المدربين في دوراتك. يظهر زر الانضمام وقت الجلسة فقط.</p></div></div>
+  ${ls.length?[["now","الآن"],["soon","القادمة"],["past","السابقة"]].map(([k,t])=>g[k].length?`<h2 style="margin:18px 0 10px">${t}</h2><div class="grid">${g[k].map(row).join("")}</div>`:"").join(""):empty("video","لا توجد جلسات","سجّل في دورات فيها جلسات مباشرة")}`;
+}
+function vRecorded(){
+  const vids=C.flatMap(c=>enrolled(c.id)?c.L.filter(l=>l.ty==="v"||(l.ty==="l"&&liveState(l)==="past")):[]);
+  return `<div class="ph"><div><h1>الجلسات المسجلة</h1><p>كل الفيديوهات وتسجيلات الجلسات في دوراتك</p></div></div><div class="grid g3">${vids.map(l=>{ const c=CI[l.cid]; return `<a class="card cc" href="#learn-${c.id}-${l.ty==="l"?c.L.find(x=>x.ty==="v").id:l.id}"><div class="cover" style="background:url(img/poster.webp) center/cover"><span class="cat">${l.ty==="l"?"تسجيل جلسة":"فيديو"}</span><span style="width:54px;height:54px;border-radius:50%;background:#0b2350cc;display:grid;place-items:center">${ico("play")}</span></div><div class="bd"><b class="sm">${esc(l.t)}</b><span class="xs muted">${esc(c.t)} · ${AR(l.dur||l.len)} دقيقة</span>${S.en[c.id].done.includes(l.id)?`<span class="tag t-ok" style="align-self:start">${ico("check")}شاهدته</span>`:""}</div></a>`; }).join("")}</div>`;
+}
+function vSchedule(){
+  const names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const fixed=[[6,"19:00","علم الأدوية السريري","c1"],[1,"20:00","حلقة العناية المركزة","c2"],[3,"18:30","ورشة كتابة الحالات","c1"],[4,"17:00","مراجعة أسبوعية","c3"]];
+  const start=new Date(); start.setHours(0,0,0,0); start.setDate(start.getDate()-((start.getDay()+1)%7));
+  const days=[...Array(7)].map((_,i)=>new Date(start.getTime()+i*DAY));
+  return `<div class="ph"><div><h1>جدول الحصص</h1><p>أسبوعك من السبت إلى الجمعة</p></div></div><div class="wk">${days.map(d=>{ const dw=d.getDay(); const lv=liveList().filter(l=>new Date(l.at).toDateString()===d.toDateString()); const fx=fixed.filter(f=>f[0]===dw&&enrolled(f[3])); const isT=d.toDateString()===new Date().toDateString(); return `<div class="d ${isT?"today":""}"><h4>${names[dw]} <span class="muted xs">${d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"})}</span>${isT?` <span class="tag t-gold">اليوم</span>`:""}</h4>${lv.map(l=>`<div class="slot l"><b>${fmtT(l.at)}</b> · ${esc(l.t)}</div>`).join("")}${fx.map(f=>`<div class="slot"><b>${f[1]}</b> · ${esc(f[2])}</div>`).join("")}${!lv.length&&!fx.length?`<p class="xs muted">لا حصص</p>`:""}</div>`; }).join("")}</div>`;
+}
+let taskTab="pending";
+function vTasks(){
+  const all=C.flatMap(c=>enrolled(c.id)?c.L.filter(l=>l.ty==="a"):[]); const f=all.filter(l=>taskTab==="pending"?!S.subs[l.id]:!!S.subs[l.id]);
+  return `<div class="ph"><div><h1>الواجبات</h1><p>اكتب إجابتك أو ارفع صورة أو PDF قبل الموعد</p></div></div><div class="chips" style="margin-bottom:14px"><button class="chip ${taskTab==="pending"?"on":""}" data-tt="pending">بانتظارك · ${AR(all.filter(l=>!S.subs[l.id]).length)}</button><button class="chip ${taskTab==="done"?"on":""}" data-tt="done">سُلّمت · ${AR(all.filter(l=>S.subs[l.id]).length)}</button></div>
+  ${f.length?`<div class="grid">${f.map(l=>{ const s=S.subs[l.id], late=l.due<NOW(); return `<a class="card pad row" href="#learn-${l.cid}-${l.id}" style="gap:14px"><span class="ic" style="width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2);flex:none">${ico("task")}</span><div style="flex:1 1 220px"><b>${esc(l.t)}</b><p class="sm muted">${esc(CI[l.cid].t)}</p><p class="xs">${late&&!s?"انتهى الموعد":"آخر موعد"}: ${fmtDT(l.due)}</p></div>${s?(s.grade!=null?`<span class="tag t-ok">${AR(s.grade)} / ${AR(s.of)}</span>`:`<span class="tag t-blue">بانتظار التقييم</span>`):late?`<span class="tag t-bad">متأخر</span>`:`<span class="tag t-warn">متبقٍّ ${left(l.due-NOW())}</span>`}</a>`; }).join("")}</div>`:empty("task",taskTab==="pending"?"لا واجبات معلّقة":"لم تسلّم واجبات بعد","")}`;
+}
+function vExams(){
+  return `<div class="ph"><div><h1>الامتحانات الشاملة</h1><p>امتحان نهائي لكل دورة بوقت محدد وعدد محاولات</p></div><a class="btn ghost" href="#results">${ico("chart")}نتائجي</a></div><div class="grid g2">${EXAMS.map(e=>{ const en=enrolled(e.cid), at=S.exams[e.id]||[], best=at.reduce((m,a)=>Math.max(m,Math.round(a.s/a.t*100)),0), passed=best>=e.pass, rem=e.att-at.length; return `<div class="card pad"><div class="row"><span class="tag t-blue">${esc(CI[e.cid].cat)}</span><span class="sp"></span>${at.length?`<span class="tag ${passed?"t-ok":"t-bad"}">${passed?"ناجح":"لم ينجح"} · ${AR(best)}%</span>`:`<span class="tag t-gold">لم يُقدَّم</span>`}</div><h3 style="margin-top:10px">${esc(e.t)}</h3><div class="meta" style="margin-top:8px"><span>${ico("exam")}${AR(e.q.length)} سؤالاً</span><span>${ico("clock")}${AR(e.min)} دقائق</span><span>${ico("check")}النجاح ${AR(e.pass)}%</span><span>محاولات متبقية: ${AR(Math.max(0,rem))}</span></div><div class="row" style="margin-top:14px">${!en?`<span class="muted sm">سجّل في الدورة لفتح الامتحان</span><span class="sp"></span><a class="btn ghost sm" href="#course-${e.cid}">صفحة الدورة</a>`:rem>0&&!passed?`<span class="sp"></span><a class="btn gold" href="#exam-${e.id}">${at.length?"إعادة الامتحان":"ابدأ الامتحان"}</a>`:`<span class="muted sm">${passed?"اجتزت الامتحان":"انتهت المحاولات"}</span>`}</div></div>`; }).join("")}</div>`;
+}
+let EX=null;
+function vExam(id){
+  const e=EXAMS.find(x=>x.id===id); if(!e) return empty("info","الامتحان غير موجود","");
+  if(!enrolled(e.cid)) return empty("lock","سجّل في الدورة أولاً","");
+  if(!EX||EX.id!==id){ if((S.exams[id]||[]).length>=e.att) return empty("info","انتهت المحاولات","",`<a class="btn" style="margin-top:12px" href="#results">نتائجي</a>`); EX={id,i:0,a:[],end:NOW()+e.min*6e4,started:false,done:false}; }
+  if(!EX.started) return `<div class="card pad" style="max-width:640px;margin:0 auto;text-align:center"><span class="tag t-blue">امتحان شامل</span><h1 style="margin-top:10px">${esc(e.t)}</h1><div class="grid g3" style="margin-top:16px">${[["exam","الأسئلة",AR(e.q.length)],["clock","الوقت",AR(e.min)+" دقائق"],["check","النجاح",AR(e.pass)+"%"]].map(([i,t,v])=>`<div class="card pad stat" style="box-shadow:none"><div class="ic" style="margin:0 auto 8px">${ico(i)}</div><b style="font-size:18px">${v}</b><span>${t}</span></div>`).join("")}</div><p class="sm muted" style="margin-top:14px">يبدأ العدّاد عند الضغط على «ابدأ». يُرسل الامتحان تلقائياً عند انتهاء الوقت.</p><button class="btn gold" style="margin-top:14px" data-ex="start">ابدأ الامتحان</button></div>`;
+  if(EX.done){ const s=EX.score; const pct=Math.round(s/e.q.length*100), ok=pct>=e.pass; return `<div class="card pad" style="max-width:720px;margin:0 auto;text-align:center"><div class="ring" style="--p:${pct};margin:0 auto"><b style="background:var(--card);color:var(--ink)">${AR(pct)}%</b></div><h1 style="margin-top:12px">${ok?"مبروك! نجحت في الامتحان":"لم تنجح هذه المرة"}</h1><p class="muted">${AR(s)} من ${AR(e.q.length)} إجابات صحيحة · النجاح من ${AR(e.pass)}%</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn gold" href="#results">تفاصيل النتيجة</a><a class="btn ghost" href="#exams">الامتحانات</a></div></div>`; }
+  const q=e.q[EX.i], sel=EX.a[EX.i];
+  return `<div class="card pad" style="max-width:760px;margin:0 auto"><div class="row"><b class="sm">${esc(e.t)}</b><span class="sp"></span><span class="tag t-bad cd" data-exend="${EX.end}">${ico("clock")} ${left(EX.end-NOW())}</span></div><div class="bar" style="margin:12px 0"><i style="width:${EX.a.filter(x=>x!=null).length/e.q.length*100}%"></i></div>
+   <div class="chips" style="gap:6px">${e.q.map((_,k)=>`<button class="chip ${k===EX.i?"on":""}" data-exgo="${k}" style="min-width:40px;justify-content:center;${EX.a[k]!=null&&k!==EX.i?"border-color:var(--ok);color:var(--ok)":""}">${AR(k+1)}</button>`).join("")}</div>
+   <h3 style="margin-top:16px;font-size:19px">${AR(EX.i+1)}. ${esc(q[0])}</h3>${q[1].map((o,k)=>`<button class="qopt ${sel===k?"sel":""}" data-exopt="${k}"><span class="k">${"أبج"[k]}</span><span>${esc(o)}</span></button>`).join("")}
+   <div class="row" style="margin-top:16px"><button class="btn ghost sm" data-exgo="${EX.i-1}" ${EX.i===0?"disabled":""}>السابق</button><span class="sp"></span>${EX.i<e.q.length-1?`<button class="btn" data-exgo="${EX.i+1}">التالي</button>`:""}<button class="btn gold" data-ex="submit">إنهاء وتسليم</button></div></div>`;
+}
+function submitExam(){ const e=EXAMS.find(x=>x.id===EX.id); const s=e.q.filter((q,i)=>EX.a[i]===q[2]).length; (S.exams[e.id]=S.exams[e.id]||[]).push({s,t:e.q.length,at:NOW()}); EX.done=true; EX.score=s; const ok=s/e.q.length*100>=e.pass; notify(ok?"نجحت في الامتحان":"نتيجة الامتحان",`حصلت على ${s} من ${e.q.length} في «${e.t}».`,"#results"); addXP(ok?150:30,"امتحان شامل"); render(); }
+let resTab="quiz";
+function vResults(){
+  const qz=Object.entries(S.quiz).map(([lid,r])=>({t:LI[lid].t,c:CI[LI[lid].cid].t,...r})); const ex=EXAMS.flatMap(e=>(S.exams[e.id]||[]).map((a,i)=>({t:e.t,n:i+1,pass:e.pass,...a})));
+  const rows=resTab==="quiz"?qz:ex;
+  return `<div class="ph"><div><h1>نتائج التقييمات</h1><p>أفضل نتائجك وسجل كل المحاولات</p></div></div><div class="grid g3" style="margin-bottom:16px">${[["exam","اختبارات قصيرة",qz.length],["award","امتحانات شاملة",ex.length],["chart","متوسط الدرجات",Math.round([...qz,...ex].reduce((a,r)=>a+r.s/r.t*100,0)/Math.max(1,qz.length+ex.length))+"%"]].map(([i,t,v])=>`<div class="card pad stat"><div class="ic">${ico(i)}</div><b>${typeof v==="number"?AR(v):v}</b><span>${t}</span></div>`).join("")}</div>
+  <div class="chips" style="margin-bottom:12px"><button class="chip ${resTab==="quiz"?"on":""}" data-rt="quiz">الاختبارات القصيرة</button><button class="chip ${resTab==="exam"?"on":""}" data-rt="exam">الامتحانات الشاملة</button></div>
+  <div class="card pad scroll">${rows.length?`<table><thead><tr><th>التقييم</th><th>${resTab==="quiz"?"الدورة":"المحاولة"}</th><th>التاريخ</th><th class="n">الدرجة</th><th class="n">النتيجة</th></tr></thead><tbody>${rows.map(r=>{ const p=Math.round(r.s/r.t*100), ok=p>=(r.pass||60); return `<tr><td><b>${esc(r.t)}</b></td><td class="sm">${resTab==="quiz"?esc(r.c):"#"+AR(r.n)}</td><td class="sm num">${fmtD(r.at)}</td><td class="n num">${AR(r.s)}/${AR(r.t)}</td><td class="n"><span class="tag ${ok?"t-ok":"t-bad"}">${ok?"ناجح":"راسب"} ${AR(p)}%</span></td></tr>`; }).join("")}</tbody></table>`:empty("chart","لا نتائج بعد","أدِّ اختباراً من دروسك أولاً")}</div>`;
+}
+function certHtml(x){ const c=CI[x.cid]; return `<div class="cert"><img src="img/logo.png" alt="شعار المركز"><p style="font-weight:700;color:#0b2350">المركز الدولي للدراسات والأبحاث الطبية والصيدلانية</p><p style="font-size:12px;direction:ltr;color:#5b6782">International Center for Medical and Pharmaceutical Studies and Research</p><p style="font-size:13px;color:#5b6782">قسم التدريب والتعليم المستمر</p><h2 style="margin-top:14px">شهادة إتمام دورة</h2><p style="margin-top:10px">يشهد المركز بأن المتدرّب</p><p class="nm">${esc(S.user.name)}</p><p>قد أتمّ بنجاح متطلبات دورة</p><p style="font-size:20px;font-weight:800;margin:6px 0;color:#0b2350">«${esc(c.t)}»</p><p style="font-size:14px">بعدد ${AR(c.h)} ساعات تدريبية وبتقدير ${AR(x.g)}%</p><div class="sig"><div>${esc(INS[c.ins].n)}<br><span style="font-size:12px;color:#5b6782">مدرب الدورة</span></div><div>رئيس قسم التدريب<br><span style="font-size:12px;color:#5b6782">والتعليم المستمر</span></div></div><p style="font-size:12px;color:#5b6782;margin-top:18px">رقم الشهادة: <b style="direction:ltr;display:inline-block">${x.no}</b> · تاريخ الإصدار: ${fmtD(x.at)} · للتحقق: بوابة المتدرّب ← التحقق من شهادة</p></div>`; }
+function vCerts(){
+  return `<div class="ph"><div><h1>شهاداتي</h1><p>شهادات الدورات المكتملة برقم تحقق فريد</p></div><a class="btn ghost" href="#verify">${ico("shield")}التحقق من شهادة</a></div>
+  ${S.certs.length?`<div class="grid g2">${S.certs.map(x=>{ const c=CI[x.cid]; return `<div class="card" style="overflow:hidden"><div style="background:${c.bg};color:#fff;padding:18px" class="row">${ico("award")}<b style="flex:1">${esc(c.t)}</b><span class="tag" style="background:#ffffff26;color:#fff">${AR(x.g)}%</span></div><div class="pad"><p class="sm">رقم الشهادة: <b style="direction:ltr;display:inline-block">${x.no}</b></p><p class="sm muted">تاريخ الإصدار: ${fmtD(x.at)}</p><div class="row" style="margin-top:12px"><button class="btn sm" data-cert="${x.no}">${ico("eye")}عرض الشهادة</button><button class="btn ghost sm" data-copy="${x.no}">${ico("copy")}نسخ الرقم</button><button class="btn ghost sm" data-share-cert="${x.no}">${ico("share")}مشاركة</button></div></div></div>`; }).join("")}</div>`:empty("award","لا توجد شهادات بعد","أكمل كل دروس دورة لتصدر شهادتك")}
+  ${Object.keys(S.en).filter(k=>prog(k)<100).length?`<h2 style="margin:24px 0 10px">في الطريق إلى شهادتك</h2><div class="grid g2">${Object.keys(S.en).filter(k=>prog(k)<100).map(k=>`<a class="card pad" href="#learn-${k}-${S.en[k].last}"><b>${esc(CI[k].t)}</b><div class="bar" style="margin-top:8px"><i style="width:${prog(k)}%"></i></div><p class="xs muted" style="margin-top:4px">${AR(prog(k))}% · متبقٍّ ${AR(CI[k].L.length-S.en[k].done.length)} دروس</p></a>`).join("")}</div>`:""}`;
+}
+function vVerify(){
+  return `<div class="card pad" style="max-width:640px;margin:0 auto"><div style="text-align:center"><span class="av" style="width:70px;height:70px;margin:0 auto;background:var(--soft);color:var(--navy2);border:0">${ico("shield")}</span><h1 style="margin-top:10px">التحقق من شهادة</h1><p class="muted">أدخل رقم الشهادة الموجود أسفلها للتأكد من صحتها</p></div><form id="verf" class="row" style="margin-top:16px"><input type="text" id="vern" placeholder="مثال: ICM-2026-004817" style="flex:1;direction:ltr;text-align:right" aria-label="رقم الشهادة"><button class="btn gold">تحقق الآن</button></form><div id="verr" style="margin-top:16px"></div><p class="xs muted" style="margin-top:10px">تعرض النتيجة اسم المتدرّب والدورة وتاريخ الإصدار فقط، دون أي بيانات حساسة.</p></div>`;
+}
+let xpTab="over";
+function vXP(){
+  const lv=level(), st=streak();
+  const badges=[["flame","متعلّم مثابر","نشاط 5 أيام متتالية",st>=5],["book","قارئ نهم","التسجيل في 3 دورات",Object.keys(S.en).length>=3],["award","أول شهادة","إكمال دورة كاملة",S.certs.length>=1],["exam","نجم الاختبارات","100% في اختبار",Object.values(S.quiz).some(q=>q.s===q.t)],["task","ملتزم بالمواعيد","تسليم واجبين",Object.keys(S.subs).length>=2],["users","مشارك فعّال","نشر في المجتمع",S.posts.some(p=>p.a===S.user.name)],["trophy","خبير","3 شهادات",S.certs.length>=3],["chat","متواصل","مراسلة مدرب",Object.values(S.msgs).some(m=>m.some(x=>x.me))]];
+  const lb=[...PEERS,[S.user.name+" (أنت)",S.xp]].sort((a,b)=>b[1]-a[1]);
+  const ch=[["أكمل 5 دروس هذا الأسبوع",Math.min(5,Object.values(S.en).reduce((a,e)=>a+e.done.length,0)%6),5,100],["اجتز اختباراً قصيراً",Object.keys(S.quiz).length?1:0,1,50],["احضر جلسة مباشرة",S.joined?1:0,1,80]];
+  return `<div class="ph"><div><h1>النقاط والإنجازات</h1><p>اكسب نقاطاً من التعلّم والاختبارات والمشاركة، واستبدلها بمكافآت</p></div></div>
+  <div class="hero"><div class="row" style="gap:20px"><div class="ring" style="--p:${lv.cur/lv.need*100}"><b>${AR(lv.lv)}</b></div><div style="flex:1 1 200px"><p class="muted sm">المستوى ${AR(lv.lv)}</p><h2 style="color:#fff">${AR(S.xp)} نقطة خبرة</h2><p class="muted sm">${AR(lv.need-lv.cur)} نقطة للمستوى التالي</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(S.pts)}</b><p class="muted sm">نقاط قابلة للاستبدال</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(st)}</b><p class="muted sm">أيام متتالية</p></div><div><b style="font-size:24px;color:var(--gold)">#${AR(lb.findIndex(x=>x[0].includes("(أنت)"))+1)}</b><p class="muted sm">ترتيبك</p></div></div></div>
+  <div class="tabs" style="margin-top:16px">${[["over","الإنجازات"],["lb","المتصدرون"],["ch","التحديات"],["rw","المكافآت"]].map(([k,t])=>`<button class="tab ${xpTab===k?"on":""}" data-xt="${k}">${t}</button>`).join("")}</div>
+  ${xpTab==="over"?`<div class="grid g4">${badges.map(([i,t,d,ok])=>`<div class="badge ${ok?"":"no"}"><span class="ic">${ico(i)}</span><div><b class="sm">${t}</b><p class="xs muted">${d}</p></div></div>`).join("")}</div><div class="card pad" style="margin-top:16px"><h3>طرق كسب النقاط</h3><div class="grid g4" style="margin-top:10px">${[["إكمال درس","20"],["اجتياز اختبار","40"],["تسليم واجب","50"],["امتحان شامل","150"],["إصدار شهادة","200"],["حضور جلسة","40"],["نشر في المجتمع","10"],["شراء دورة","30"]].map(([t,p])=>`<div class="row sm"><span style="flex:1">${t}</span><span class="tag t-gold">+${AR(p)}</span></div>`).join("")}</div></div>`
+  :xpTab==="lb"?`<div class="card pad scroll"><table><thead><tr><th>#</th><th>المتدرّب</th><th class="n">النقاط</th></tr></thead><tbody>${lb.map((x,i)=>`<tr style="${x[0].includes("(أنت)")?"background:var(--goldbg)":""}"><td><span class="tag ${i<3?"t-gold":""}">${AR(i+1)}</span></td><td>${esc(x[0])}</td><td class="n num">${AR(x[1])}</td></tr>`).join("")}</tbody></table></div>`
+  :xpTab==="ch"?`<div class="grid">${ch.map(([t,v,m,p])=>`<div class="card pad"><div class="row"><b style="flex:1">${t}</b><span class="tag t-gold">+${AR(p)}</span></div><div class="bar" style="margin-top:8px"><i style="width:${v/m*100}%"></i></div><p class="xs muted" style="margin-top:4px">${AR(v)} من ${AR(m)}</p></div>`).join("")}</div>`
+  :`<div class="grid g2">${REWARDS.map(r=>{ const got=S.red.includes(r.id); return `<div class="card pad row"><span class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2)">${ico("gift")}</span><div style="flex:1"><b>${r.t}</b><p class="xs muted">${AR(r.cost)} نقطة${got&&r.code?" · الكود: "+r.code:""}</p></div>${got?`<span class="tag t-ok">تم الاستبدال</span>`:`<button class="btn sm gold" data-redeem="${r.id}" ${S.pts<r.cost?"disabled":""}>استبدال</button>`}</div>`; }).join("")}</div>`}`;
+}
+let chatWith=null;
+function vMessages(){
+  const ins=[...new Set([...Object.keys(S.en).map(k=>CI[k].ins),...Object.keys(S.msgs).filter(k=>S.msgs[k].length)])]; if(!ins.length) return `<div class="ph"><div><h1>الرسائل</h1><p>تواصل مع مدربي دوراتك</p></div></div>`+empty("chat","لا محادثات بعد","سجّل في دورة لتتمكن من مراسلة مدربها",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`); if(!chatWith||!ins.includes(chatWith)) chatWith=ins[0];
+  const conv=S.msgs[chatWith]||[];
+  return `<div class="ph"><div><h1>الرسائل</h1><p>تواصل مع مدربي دوراتك</p></div></div>
+  <div class="card" style="display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);overflow:hidden" id="msgg"><div style="border-inline-end:1px solid var(--line)">${ins.map(i=>{ const m=(S.msgs[i]||[]).slice(-1)[0]; return `<button class="li" data-chatw="${i}" style="width:100%;border:0;background:${i===chatWith?"var(--soft)":"none"};padding:12px 14px;cursor:pointer;text-align:start"><span class="av" style="width:42px;height:42px;font-size:14px;border:0">${esc(initials(INS[i].n.replace("د. ","")))}</span><div style="flex:1;min-width:0"><b class="sm">${esc(INS[i].n)}</b><span class="xs muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m?esc(m.t):"ابدأ المحادثة"}</span></div></button>`; }).join("")}</div>
+   <div style="display:flex;flex-direction:column;min-height:440px"><div class="row pad" style="border-bottom:1px solid var(--line)"><b>${esc(INS[chatWith].n)}</b><span class="xs muted">${esc(INS[chatWith].t)}</span></div><div class="chat pad" id="chatbox" style="flex:1;max-height:none">${conv.map(m=>`<div class="msg ${m.me?"me":"them"}">${esc(m.t)}<time>${fmtT(m.at)}</time></div>`).join("")||`<p class="muted sm" style="text-align:center">لا رسائل بعد. اكتب سؤالك للمدرب.</p>`}</div>
+   <form id="msgf" class="row pad" style="border-top:1px solid var(--line)"><input type="text" id="msgt" placeholder="اكتب رسالة…" style="flex:1" aria-label="رسالتك"><button class="btn">${ico("send")}إرسال</button></form></div></div>`;
+}
+let grp="all";
+function vGroups(){
+  const gs=Object.keys(S.en); if(!gs.length) return `<div class="ph"><div><h1>مجتمع الدورات</h1></div></div>`+empty("users","لا مجموعات بعد","تنضم تلقائياً لمجموعة كل دورة تسجّل فيها"); const f=S.posts.filter(p=>grp==="all"?gs.includes(p.g):p.g===grp);
+  return `<div class="ph"><div><h1>مجتمع الدورات</h1><p>ناقش زملاءك ومدربيك في كل دورة</p></div></div>
+  <div class="chips" style="margin-bottom:14px"><button class="chip ${grp==="all"?"on":""}" data-grp="all">كل المجموعات</button>${gs.map(k=>`<button class="chip ${grp===k?"on":""}" data-grp="${k}">${esc(CI[k].t)}</button>`).join("")}</div>
+  <form id="postf" class="card pad"><label class="f" for="postt" style="margin-top:0">شارك سؤالاً أو فكرة</label><textarea id="postt" style="min-height:80px" placeholder="اكتب منشورك… (لا تذكر بيانات مرضى)"></textarea><div class="row" style="margin-top:10px"><select id="postg" style="max-width:300px" aria-label="المجموعة">${gs.map(k=>`<option value="${k}" ${grp===k?"selected":""}>${esc(CI[k].t)}</option>`).join("")}</select><span class="sp"></span><button class="btn">${ico("send")}نشر</button></div></form>
+  <div class="grid" style="margin-top:14px">${f.map(p=>`<article class="card pad"><div class="row"><span class="av" style="width:40px;height:40px;font-size:13px;border:0">${esc(initials(p.a.replace("د. ","")))}</span><div style="flex:1"><b class="sm">${esc(p.a)}</b><span class="xs muted" style="display:block">${esc(CI[p.g].t)} · ${ago(p.at)}</span></div></div><p style="margin-top:10px">${esc(p.t)}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-like="${p.id}" style="${p.me?"color:var(--blue);border-color:var(--blue)":""}">${ico("like")}${AR(p.lk)}</button><span class="xs muted">${AR(p.cm.length)} تعليقات</span></div>${p.cm.map(([a,t])=>`<div class="box" style="margin-top:8px;padding:10px"><b class="xs">${esc(a)}</b><p class="sm">${esc(t)}</p></div>`).join("")}<form class="row cmf" data-post="${p.id}" style="margin-top:8px"><input type="text" placeholder="اكتب تعليقاً…" style="flex:1;min-height:40px" aria-label="تعليق"><button class="btn ghost sm">تعليق</button></form></article>`).join("")||empty("users","لا منشورات بعد","كن أول من ينشر")}</div>`;
+}
+function vNotifs(){
+  return `<div class="ph"><div><h1>الإشعارات</h1><p>${AR(unread())} غير مقروءة</p></div><button class="btn ghost" data-act="readall">${ico("check")}تعيين الكل كمقروء</button></div>
+  <div class="card pad list">${S.notifs.map(n=>`<div class="li" style="${n.r?"":"background:linear-gradient(90deg,transparent,var(--goldbg))"}"><span class="ic">${ico("bell")}</span><a href="${n.l||"#notifs"}" data-readn="${n.id}" style="flex:1"><b>${esc(n.t)}${n.r?"":` <span class="tag t-gold">جديد</span>`}</b><span class="sm" style="display:block">${esc(n.m)}</span><span class="xs muted">${ago(n.at)}</span></a>${n.r?"":`<button class="btn ghost sm" data-markn="${n.id}">مقروء</button>`}</div>`).join("")||empty("bell","لا إشعارات","")}</div>
+  <div class="card pad" style="margin-top:16px"><h3>تفضيلات التنبيه</h3>${[["email","رسائل البريد الإلكتروني"],["wa","رسائل واتساب لي ولولي الأمر"],["remind","تذكير قبل الجلسات والمواعيد"]].map(([k,t])=>`<label class="row" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-pref="${k}" ${S.prefs[k]?"checked":""} style="width:20px;height:20px"><span>${t}</span></label>`).join("")}</div>`;
+}
+function vOrders(){
+  const paid=S.orders.filter(o=>o.status==="مكتمل"); const tot=paid.reduce((a,o)=>a+o.total,0);
+  return `<div class="ph"><div><h1>طلباتي وفواتيري</h1><p>كل مشترياتك وحالة كل طلب</p></div></div>
+  <div class="grid g3" style="margin-bottom:16px">${[["bag","إجمالي الإنفاق",money(tot)],["file","عدد الطلبات",AR(S.orders.length)],["cal","آخر عملية",S.orders[0]?fmtD(S.orders[0].at):"—"]].map(([i,t,v])=>`<div class="card pad stat"><div class="ic">${ico(i)}</div><b class="num" style="font-size:20px">${v}</b><span>${t}</span></div>`).join("")}</div>
+  <div class="card pad scroll">${S.orders.length?`<table><thead><tr><th>الطلب</th><th>العناصر</th><th>طريقة الدفع</th><th>التاريخ</th><th class="n">المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>${S.orders.map(o=>`<tr><td class="num"><b>${o.id}</b></td><td class="sm">${o.items.map(i=>esc(CI[i].t)).join("، ")}</td><td class="sm">${esc(o.method)}</td><td class="sm num">${fmtD(o.at)}</td><td class="n num">${money(o.total)}</td><td><span class="tag ${o.status==="مكتمل"?"t-ok":o.status==="مرفوض"?"t-bad":"t-warn"}">${o.status}</span></td><td><button class="btn ghost sm" data-inv="${o.id}">فاتورة</button></td></tr>`).join("")}</tbody></table>`:empty("bag","لا طلبات بعد","")}</div>`;
+}
+function vWish(){ const w=S.wish.map(i=>CI[i]).filter(Boolean); return `<div class="ph"><div><h1>المفضلة</h1><p>دورات تريد الالتحاق بها لاحقاً</p></div></div>${w.length?`<div class="grid g3">${w.map(ccard).join("")}</div>`:empty("heart","قائمة المفضلة فارغة","اضغط القلب على أي دورة لحفظها",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`)}`; }
+function vProfile(){
+  const u=S.user;
+  return `<div class="ph"><div><h1>الملف الشخصي</h1><p>بياناتك كما تظهر للمركز والمدربين</p></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start" id="profg">
+   <div class="card pad" style="text-align:center"><span class="av" style="width:96px;height:96px;font-size:30px;margin:0 auto;border:0">${esc(initials(u.name))}</span><h2 style="margin-top:10px">${esc(u.name)}</h2><p class="muted sm">${esc(u.job||"متدرّب")} · ${esc(u.city||"")}</p><p class="sm" style="margin-top:4px;direction:ltr">${esc(u.email)}</p><div class="grid g2" style="margin-top:14px;gap:8px"><div class="card pad stat" style="box-shadow:none"><b>${AR(S.xp)}</b><span>نقطة</span></div><div class="card pad stat" style="box-shadow:none"><b>${AR(S.certs.length)}</b><span>شهادات</span></div></div><a class="btn ghost sm" style="margin-top:12px" href="#xp">${ico("trophy")}لوحة المتصدرين</a></div>
+   <div class="grid"><form id="proff" class="card pad"><h3>البيانات الشخصية</h3><div class="grid g2" style="gap:0 14px"><div><label class="f" for="pn">الاسم الكامل</label><input type="text" id="pn" value="${esc(u.name)}"></div><div><label class="f" for="pe">البريد الإلكتروني</label><input type="email" id="pe" value="${esc(u.email)}" readonly title="يغيّره المركز"></div><div><label class="f" for="pp">رقم الهاتف</label><input type="tel" id="pp" value="${esc(u.phone)}" placeholder="مثال: 777000000"></div><div><label class="f" for="ppa">رقم هاتف ولي الأمر</label><input type="tel" id="ppa" value="${esc(u.parent)}" placeholder="اختياري"></div><div><label class="f" for="pc">المدينة</label><input type="text" id="pc" value="${esc(u.city)}"></div><div><label class="f" for="pj">المهنة</label><input type="text" id="pj" value="${esc(u.job)}"></div></div><label class="f" for="pb">نبذة عنك</label><textarea id="pb" style="min-height:80px">${esc(u.bio)}</textarea><div class="row" style="margin-top:12px"><span class="xs muted">لتغيير البريد تواصل مع إدارة المركز.</span><span class="sp"></span><button class="btn">حفظ التغييرات</button></div></form>
+   <form id="pwf" class="card pad"><h3>تغيير كلمة المرور</h3><div class="grid g3" style="gap:0 14px"><div><label class="f" for="pw0">الحالية</label><input type="password" id="pw0" autocomplete="current-password"></div><div><label class="f" for="pw1">الجديدة</label><input type="password" id="pw1" autocomplete="new-password"></div><div><label class="f" for="pw2">تأكيدها</label><input type="password" id="pw2" autocomplete="new-password"></div></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost">تحديث كلمة المرور</button></div></form>
+   <div class="card pad"><h3>البيانات التجريبية</h3><p class="sm muted" style="margin-top:4px">هذه البوابة تحفظ تقدّمك في متصفحك فقط. يمكنك إعادتها لحالتها الأولى.</p><button class="btn ghost sm" style="margin-top:10px;color:var(--bad)" data-act="reset">إعادة ضبط البيانات</button></div></div>
+  </div>`;
+}
+/* ---------- auth ---------- */
+let authMode="in", role="trainee";
+function vAuth(){
+  return `<div class="auth"><div class="art"><img src="img/logo.png" alt="شعار ICMPSR"><h1>بوابة <span>المتدرّب</span></h1><p style="color:#c9d3ea;max-width:46ch">المركز الدولي للدراسات والأبحاث الطبية والصيدلانية · قسم التدريب والتعليم المستمر<br><span style="direction:ltr;display:inline-block;font-size:13px;color:#9fb0d4">International Center for Medical and Pharmaceutical Studies and Research</span></p>
+   <div class="feats">${[["play","محاضرات مسجلة وجلسات مباشرة"],["exam","اختبارات وامتحانات شاملة"],["award","شهادات برقم تحقق"],["chat","تواصل مباشر مع المدربين"]].map(([i,t])=>`<div>${ico(i)}<span>${t}</span></div>`).join("")}</div></div>
+   <div class="frm"><div class="card pad" style="padding:clamp(18px,3vw,30px)"><div class="chips" style="background:var(--soft);padding:4px;border-radius:14px;display:grid;grid-template-columns:1fr 1fr"><button class="chip ${authMode==="in"?"on":""}" data-am="in" style="justify-content:center;border:0">تسجيل الدخول</button><button class="chip ${authMode==="up"?"on":""}" data-am="up" style="justify-content:center;border:0">حساب جديد</button></div>
+    ${authMode==="in"?`<form id="loginf"><h2 style="margin-top:18px">مرحباً بعودتك</h2><p class="muted sm">ادخل لمتابعة دوراتك</p><label class="f" for="le">البريد الإلكتروني أو رقم الهاتف</label><input type="text" id="le" value="${esc(S.user.email)}" autocomplete="username"><label class="f" for="lp">كلمة المرور</label><input type="password" id="lp" value="demo1234" autocomplete="current-password"><div class="row" style="margin-top:10px"><label class="row sm" style="gap:6px;cursor:pointer"><input type="checkbox" checked style="width:18px;height:18px">تذكرني</label><span class="sp"></span><button type="button" class="sm" style="border:0;background:none;color:var(--blue);cursor:pointer" data-act="forgot">نسيت كلمة المرور؟</button></div><button class="btn gold" style="width:100%;margin-top:16px">دخول</button><p class="xs muted" style="margin-top:10px;text-align:center">حساب تجريبي جاهز: اضغط «دخول» مباشرة</p></form>`
+    :`<form id="regf"><h2 style="margin-top:18px">إنشاء حساب</h2><p class="muted sm">اختر نوع الحساب</p>${[["trainee","user","متدرّب","سجّل في الدورات وتابع تعلّمك وشهاداتك"],["parent","users","ولي أمر","تابع تقدّم ابنك ودرجاته"],["trainer","book","مدرب","قدّم الدورات وأدر محتواك (بموافقة المركز)"]].map(([k,i,t,d])=>`<button type="button" class="role ${role===k?"on":""}" data-role="${k}"><span class="ic">${ico(i)}</span><span><b style="display:block">${t}</b><span class="xs muted">${d}</span></span></button>`).join("")}<label class="f" for="rn">الاسم الكامل</label><input type="text" id="rn" placeholder="كما سيظهر في الشهادة" required><label class="f" for="re">البريد الإلكتروني</label><input type="email" id="re" placeholder="name@example.com" required><label class="f" for="rp">كلمة المرور</label><input type="password" id="rp" minlength="6" required autocomplete="new-password"><button class="btn gold" style="width:100%;margin-top:16px">إنشاء الحساب</button></form>`}
+   </div></div></div>`;
+}
+
+/* ============ router ============ */
+function route(){ const h=location.hash.slice(1)||"home"; const m=h.match(/^(learn)-(c\d+)-(c\d+l\d+)$/)||h.match(/^(learn)-(c\d+)$/)||h.match(/^(course|exam)-(\w+)$/); return m?{r:m[1],a:m[2],b:m[3]}:{r:h}; }
+let lastKey="";
+function render(){
+  const {r,a,b}=route();
+  if(!S.logged&&r!=="verify"){ $("#app").innerHTML=vAuth(); return; }
+  if(!S.logged&&r==="verify"){ $("#app").innerHTML=`<main style="padding-top:40px">${vVerify()}<p class="foot"><a href="#home" style="color:var(--blue)">→ بوابة المتدرّب</a></p></main>`; return; }
+  const key=r+(a||"")+(b||""); if(key!==lastKey){ if(r!=="learn"||!lastKey.startsWith("learn"+a)) {} if(r==="learn"&&!lastKey.startsWith("learn")) {pTab="about";} if(r==="learn"){ qState=null; pdfPage=1; cardIx=0; cardFlip=false; } if(r!=="exam") EX=EX&&EX.started&&!EX.done?EX:null; }
+  const V={home:vHome,my:vMy,catalog:vCatalog,cart:vCart,checkout:vCheckout,live:vLive,recorded:vRecorded,schedule:vSchedule,tasks:vTasks,exams:vExams,results:vResults,certs:vCerts,verify:vVerify,xp:vXP,messages:vMessages,groups:vGroups,notifs:vNotifs,orders:vOrders,wish:vWish,profile:vProfile};
+  let body; if(r==="course") body=vCourse(a); else if(r==="learn") body=vLearn(a,b); else if(r==="exam") body=vExam(a); else body=(V[r]||vHome)();
+  if(body==="") return;
+  const navR=r==="course"?"catalog":r==="exam"?"exams":r==="learn"?"my":r;
+  const y=key===lastKey?window.scrollY:0;
+  $("#app").innerHTML=shell(navR,body,key!==lastKey);
+  window.scrollTo(0,y); lastKey=key;
+  const cb=$("#chatbox"); if(cb) cb.scrollTop=cb.scrollHeight; const ac=$("#askchat"); if(ac) ac.scrollTop=ac.scrollHeight;
+  document.title=(({home:"الرئيسية",my:"دوراتي",catalog:"الدورات",learn:"الدرس",course:"الدورة"})[r]||"بوابة المتدرّب")+" · ICMPSR";
+}
+window.addEventListener("hashchange",render);
+
+/* ============ events ============ */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a,[data-flip],[data-close]"); if(!t) return; const d=t.dataset;
+  if(d.close!==undefined){ if(t.tagName!=="A") e.preventDefault(); closeModal(); if(t.tagName==="A") return; return; }
+  if(d.am){ authMode=d.am; render(); return; }
+  if(d.role){ role=d.role; $$(".role").forEach(x=>x.classList.toggle("on",x===t)); return; }
+  if(d.act==="logout"){ closeModal(); S.logged=false; save(); location.hash="#home"; render(); return; }
+  if(d.act==="forgot"){ modal(`<h2>استعادة كلمة المرور</h2><p class="muted sm" style="margin-top:6px">أدخل بريدك وسنرسل رابط إعادة التعيين.</p><input type="email" style="margin-top:12px" value="${esc(S.user.email)}" aria-label="البريد"><div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" data-close>إلغاء</button><button class="btn gold" data-act="sentreset">إرسال الرابط</button></div>`); return; }
+  if(d.act==="sentreset"){ closeModal(); toast("أرسلنا رابط إعادة التعيين إلى بريدك","ok"); return; }
+  if(d.act==="menu"){ modal(`<div class="row"><span class="av" style="border:0">${esc(initials(S.user.name))}</span><div style="flex:1"><b>${esc(S.user.name)}</b><p class="xs muted">${esc(S.user.email)}</p></div><button class="ib" style="background:var(--soft);color:var(--ink)" data-close aria-label="إغلاق">${ico("x")}</button></div><div class="grid" style="gap:4px;margin-top:12px"><a class="nl" href="#profile" data-close>${ico("user")}الملف الشخصي</a><a class="nl" href="#orders" data-close>${ico("bag")}طلباتي وفواتيري</a><a class="nl" href="#xp" data-close>${ico("trophy")}النقاط والإنجازات</a><button class="nl" data-act="logout" style="border:0;background:none;cursor:pointer;width:100%">${ico("out")}تسجيل الخروج</button></div>`); return; }
+  if(d.act==="more"){ moreMenu(); return; }
+  if(d.act==="readall"){ S.notifs.forEach(n=>n.r=1); save(); render(); return; }
+  if(d.act==="reset"){ modal(`<h2>إعادة ضبط البيانات؟</h2><p class="muted" style="margin-top:6px">سيُمسح تقدّمك وطلباتك ونتائجك في هذا المتصفح وتعود البوابة لحالتها الأولى.</p><div class="row" style="margin-top:16px"><span class="sp"></span><button class="btn ghost" data-close>إلغاء</button><button class="btn" style="background:var(--bad)" data-act="doreset">إعادة الضبط</button></div>`); return; }
+  if(d.act==="doreset"){ S=seed(); S.logged=true; save(); closeModal(); location.hash="#home"; render(); toast("أُعيدت البيانات لحالتها الأولى","ok"); return; }
+  if(d.wish){ e.preventDefault(); const id=d.wish; S.wish=S.wish.includes(id)?S.wish.filter(x=>x!==id):[...S.wish,id]; save(); toast(S.wish.includes(id)?"أضيفت للمفضلة":"أزيلت من المفضلة"); render(); return; }
+  if(d.cart){ const id=d.cart; if(S.cart.includes(id)){ location.hash="#cart"; return; } S.cart.push(id); save(); toast("أضيفت إلى السلة","ok"); render(); return; }
+  if(d.buy){ if(!S.cart.includes(d.buy)) S.cart.push(d.buy); save(); location.hash="#checkout"; return; }
+  if(d.uncart){ S.cart=S.cart.filter(x=>x!==d.uncart); save(); render(); return; }
+  if(d.free){ S.en[d.free]={done:[],at:NOW(),last:CI[d.free].L[0].id}; S.wish=S.wish.filter(x=>x!==d.free); notify("تم التسجيل","سُجّلت في «"+CI[d.free].t+"». ابدأ التعلم الآن.","#my"); addXP(10,"تسجيل في دورة"); location.hash="#learn-"+d.free+"-"+CI[d.free].L[0].id; return; }
+  if(d.mytab){ myTab=d.mytab; render(); return; }
+  if(d.cat!==undefined){ catCat=d.cat; render(); return; }
+  if(d.ctab){ cTab=d.ctab; render(); return; }
+  if(d.ptab){ pTab=d.ptab; $$(".tab[data-ptab]").forEach(x=>x.classList.toggle("on",x===t)); const {a,b}=route(); const c=CI[a]; $("#ptab").innerHTML=playerTab(c,LI[b]||c.L[0]); const ac=$("#askchat"); if(ac) ac.scrollTop=ac.scrollHeight; return; }
+  if(d.done){ completeLesson(d.done); return; }
+  if(d.bm){ S.bm=S.bm.includes(d.bm)?S.bm.filter(x=>x!==d.bm):[...S.bm,d.bm]; save(); toast(S.bm.includes(d.bm)?"حُفظ الدرس":"أُزيل الحفظ"); render(); return; }
+  if(d.share){ copy("رابط دورة «"+CI[d.share].t+"» على بوابة متدرّبي ICMPSR"); return; }
+  if(d.file){ modal(`<div class="row"><h2 style="flex:1">${esc(d.file)}</h2><button class="ib" style="background:var(--soft);color:var(--ink)" data-close aria-label="إغلاق">${ico("x")}</button></div><p class="xs muted" style="margin:6px 0 10px">عرض داخل البوابة · التنزيل غير مسموح لهذا الملف</p><img src="img/slide${1+Math.floor(Math.random()*5)}.webp" alt="معاينة الملف" style="border-radius:10px">`,1); return; }
+  if(d.pdf){ pdfPage=Math.min(5,Math.max(1,pdfPage+(+d.pdf))); render(); if(pdfPage===5){ const {b}=route(); if(LI[b]&&enrolled(LI[b].cid)) completeLesson(b); } return; }
+  if(d.flip!==undefined){ cardFlip=!cardFlip; t.classList.toggle("fl",cardFlip); return; }
+  if(d.card){ const {a,b}=route(); const cs=CARDS[a]||CARDS.c1; cardIx++; cardFlip=false; if(cardIx>=cs.length&&enrolled(a)) { cardIx=0; completeLesson(b,true); toast("أنهيت البطاقات","ok"); } render(); return; }
+  if(d.q){ const {a,b}=route(); const qs=QB[a]||QB.c1; if(d.q==="start"){ qState={l:b,i:0,a:[],started:true,done:false}; } else if(d.q==="back"){ qState.i--; } else if(d.q==="next"){ if(qState.i<qs.length-1) qState.i++; else { qState.done=true; const s=qState.a.filter((x,i)=>x===qs[i][2]).length; S.quiz[b]={s,t:qs.length,at:NOW()}; save(); if(s/qs.length>=.6&&enrolled(a)) completeLesson(b,true); else act(); } } $("#quizbox").innerHTML=quizHtml(CI[a],LI[b]); if(qState.done) render(); return; }
+  if(d.opt){ const {a,b}=route(); qState.a[qState.i]=+d.opt; $("#quizbox").innerHTML=quizHtml(CI[a],LI[b]); return; }
+  if(d.join){ const l=LI[d.join]; S.joined=1; addXP(40,"حضور جلسة"); modal(`<div style="text-align:center"><span class="av" style="width:70px;height:70px;margin:0 auto;background:var(--okb);color:var(--ok);border:0">${ico("video")}</span><h2 style="margin-top:10px">جاري فتح الجلسة</h2><p class="muted" style="margin-top:6px">«${esc(l.t)}» على Zoom. سُجّل حضورك تلقائياً.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn ok" href="https://zoom.us/" target="_blank" rel="noopener">${ico("video")}افتح Zoom</a><button class="btn ghost" data-close>إغلاق</button></div></div>`); if(enrolled(l.cid)&&!S.en[l.cid].done.includes(l.id)) completeLesson(l.id,true); return; }
+  if(d.rec){ const l=LI[d.rec]; const v=CI[l.cid].L.find(x=>x.ty==="v"); if(enrolled(l.cid)&&!S.en[l.cid].done.includes(l.id)) completeLesson(l.id,true); location.hash="#learn-"+l.cid+"-"+v.id; return; }
+  if(d.remind){ toast("سنذكّرك قبل الجلسة بـ 15 دقيقة","ok"); return; }
+  if(d.tt){ taskTab=d.tt; render(); return; }
+  if(d.ex){ if(d.ex==="start"){ EX.started=true; EX.end=NOW()+EXAMS.find(x=>x.id===EX.id).min*6e4; } else if(d.ex==="submit"){ const e=EXAMS.find(x=>x.id===EX.id), un=e.q.length-EX.a.filter(x=>x!=null).length; if(un>0&&!t.dataset.sure){ modal(`<h2>تسليم الامتحان؟</h2><p class="muted" style="margin-top:6px">لم تجب عن ${AR(un)} أسئلة. هل تريد التسليم الآن؟</p><div class="row" style="margin-top:16px"><span class="sp"></span><button class="btn ghost" data-close>متابعة الحل</button><button class="btn gold" data-ex="submit" data-sure="1">تسليم</button></div>`); return; } closeModal(); submitExam(); return; } render(); return; }
+  if(d.exgo!==undefined){ EX.i=Math.max(0,+d.exgo); render(); return; }
+  if(d.exopt){ EX.a[EX.i]=+d.exopt; render(); return; }
+  if(d.rt){ resTab=d.rt; render(); return; }
+  if(d.cert){ const x=S.certs.find(c=>c.no===d.cert); modal(`<div class="row" style="margin-bottom:12px"><h2 style="flex:1">الشهادة</h2><button class="ib" style="background:var(--soft);color:var(--ink)" data-close aria-label="إغلاق">${ico("x")}</button></div>${certHtml(x)}<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-copy="${x.no}">${ico("copy")}نسخ رقم الشهادة</button><span class="sp"></span><button class="btn sm" data-act="printcert">${ico("dl")}حفظ PDF</button></div>`,1); return; }
+  if(d.act==="printcert"){ try{ window.print(); }catch(err){} toast("الطباعة والحفظ PDF متاحان عند فتح البوابة على موقعها"); return; }
+  if(d.copy){ copy(d.copy); return; }
+  if(d.shareCert){ const x=S.certs.find(c=>c.no===d.shareCert); copy(`أكملت دورة «${CI[x.cid].t}» من المركز الدولي للدراسات والأبحاث الطبية والصيدلانية (ICMPSR). رقم الشهادة: ${x.no}`); return; }
+  if(d.xt){ xpTab=d.xt; render(); return; }
+  if(d.redeem){ const r=REWARDS.find(x=>x.id===d.redeem); if(S.pts<r.cost) return; S.pts-=r.cost; S.red.push(r.id); save(); modal(`<div style="text-align:center"><span class="av" style="width:70px;height:70px;margin:0 auto;background:var(--goldbg);color:var(--gold2);border:0">${ico("gift")}</span><h2 style="margin-top:10px">تم الاستبدال</h2><p class="muted" style="margin-top:6px">${esc(r.t)}${r.code?`<br>استخدم الكود <b style="direction:ltr;display:inline-block">${r.code}</b> في السلة.`:"<br>سيتواصل معك فريق المركز."}</p><button class="btn gold" style="margin-top:14px" data-close>تم</button></div>`); render(); return; }
+  if(d.chatw){ chatWith=d.chatw; render(); return; }
+  if(d.chat){ chatWith=d.chat; return; }
+  if(d.grp){ grp=d.grp; render(); return; }
+  if(d.like){ const p=S.posts.find(x=>x.id==d.like); p.me=!p.me; p.lk+=p.me?1:-1; save(); render(); return; }
+  if(d.readn){ const n=S.notifs.find(x=>x.id==d.readn); if(n&&!n.r){ n.r=1; save(); } return; }
+  if(d.markn){ const n=S.notifs.find(x=>x.id==d.markn); n.r=1; save(); render(); return; }
+  if(d.inv){ const o=S.orders.find(x=>x.id===d.inv); modal(`<div class="row"><img src="img/logo.png" alt="" style="width:54px;border-radius:50%"><div style="flex:1"><b>فاتورة ${o.id}</b><p class="xs muted">المركز الدولي للدراسات والأبحاث الطبية والصيدلانية</p></div><button class="ib" style="background:var(--soft);color:var(--ink)" data-close aria-label="إغلاق">${ico("x")}</button></div><table style="margin-top:14px"><tr><td>المتدرّب</td><td class="n">${esc(S.user.name)}</td></tr><tr><td>التاريخ</td><td class="n">${fmtD(o.at)}</td></tr><tr><td>طريقة الدفع</td><td class="n">${esc(o.method)}</td></tr><tr><td>المرجع</td><td class="n num">${esc(o.ref||"—")}</td></tr>${o.items.map(i=>`<tr><td>${esc(CI[i].t)}</td><td class="n num">${money(CI[i].price)}</td></tr>`).join("")}${o.disc?`<tr><td>خصم</td><td class="n num">− ${money(o.disc)}</td></tr>`:""}<tr><td><b>الإجمالي</b></td><td class="n num"><b>${money(o.total)}</b></td></tr><tr><td>الحالة</td><td class="n"><span class="tag ${o.status==="مكتمل"?"t-ok":"t-warn"}">${o.status}</span></td></tr></table>`); return; }
+  if(d.pay){ payM=d.pay; render(); return; }
+  if(d.cardpay!==undefined){ t.disabled=true; t.textContent="جارٍ التحويل لبوابة الدفع…"; setTimeout(()=>placeOrder("بطاقة بنكية","CARD-"+Math.floor(1000+Math.random()*9000),false),1400); return; }
+});
+document.addEventListener("click",e=>{ if(e.target.classList&&e.target.classList.contains("mb")) closeModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.flip!==undefined){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="myq"){ myQ=t.value; const p=t.selectionStart; render(); const n=$("#myq"); n.focus(); n.setSelectionRange(p,p); }
+  if(t.id==="catq"){ catQ=t.value; const p=t.selectionStart; render(); const n=$("#catq"); n.focus(); n.setSelectionRange(p,p); }
+  if(t.dataset.note){ S.notes[t.dataset.note]=t.value; save(); const s=$("#notesaved"); if(s) s.textContent="حُفظت ✓"; }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="catsort"){ catSort=t.value; render(); }
+  if(t.id==="catlvl"){ catLvl=t.value; render(); }
+  if(t.dataset.pref){ S.prefs[t.dataset.pref]=t.checked?1:0; save(); toast("حُفظت التفضيلات"); }
+  if(t.id==="prec"&&t.files[0]){ const f=t.files[0]; if(f.size>8*1024*1024){ toast("حجم الملف كبير جداً (الحد 8MB)","bad"); t.value=""; return; } receipt=f.name; toast("تم رفع الإيصال","ok"); const p=t.parentElement.querySelector("p.sm"); if(p) p.remove(); t.insertAdjacentHTML("afterend",`<p class="sm" style="color:var(--ok);margin-top:6px">${ico("check")} ${esc(f.name)}</p>`); }
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault(); const f=e.target;
+  if(f.id==="loginf"){ const v=$("#le").value.trim(), p=$("#lp").value; if(!v||p.length<4){ toast("اكتب البريد وكلمة المرور","bad"); return; } S.logged=true; act(); save(); location.hash="#home"; render(); toast("أهلاً بعودتك، "+S.user.name.split(" ")[0],"ok"); return; }
+  if(f.id==="regf"){ if(role!=="trainee"){ modal(`<h2>${role==="parent"?"حساب ولي الأمر":"حساب المدرب"}</h2><p class="muted" style="margin-top:6px">${role==="parent"?"يُفعَّل حساب ولي الأمر بربطه برقم هاتفه المسجّل في ملف المتدرّب. هذه النسخة التجريبية تعرض بوابة المتدرّب فقط.":"حسابات المدربين تُراجع وتُفعَّل من إدارة المركز. هذه النسخة التجريبية تعرض بوابة المتدرّب فقط."}</p><button class="btn" style="margin-top:14px" data-close>حسناً</button>`); return; } const n=$("#rn").value.trim(), em=$("#re").value.trim(); if(!n||!em||$("#rp").value.length<6){ toast("أكمل الحقول وكلمة مرور من 6 أحرف","bad"); return; } S=seed(); S.user.name=n; S.user.email=em; S.en={}; S.orders=[]; S.certs=[]; S.quiz={}; S.exams={}; S.subs={}; S.xp=0; S.pts=0; S.notifs=[{id:1,t:"مرحباً بك في بوابة المتدرّب",m:"تصفّح الكتالوج وسجّل في دورتك الأولى. دورة «قراءة التحاليل المخبرية» مجانية.",l:"#catalog",at:NOW(),r:0}]; S.msgs={}; S.wish=[]; S.logged=true; act(); save(); location.hash="#home"; render(); toast("تم إنشاء حسابك","ok"); return; }
+  if(f.id==="askf"){ const q=$("#askq").value.trim(); if(!q) return; askLog.push({me:1,t:q}); const a=(ASK.find(([re])=>re.test(q))||[0,"سؤال جيد. باختصار: راجع ملخص الفصل في المرفقات، وإن بقي الأمر غير واضح أرسله للمدرب من «الرسائل» وسيرد عليك."])[1]; $("#ptab").innerHTML=playerTab(CI[route().a],LI[route().b]||CI[route().a].L[0]); const ac=$("#askchat"); ac.insertAdjacentHTML("beforeend",`<div class="typing">المساعد يكتب…</div>`); ac.scrollTop=ac.scrollHeight; setTimeout(()=>{ askLog.push({me:0,t:a}); if(pTab==="ask"&&$("#ptab")){ $("#ptab").innerHTML=playerTab(CI[route().a],LI[route().b]||CI[route().a].L[0]); const x=$("#askchat"); if(x) x.scrollTop=x.scrollHeight; $("#askq")?.focus(); } },900); return; }
+  if(f.id==="subf"){ const tx=$("#subt").value.trim(), fl=$("#subfile").files[0]; if(!tx&&!fl){ toast("اكتب إجابة أو ارفع ملف الحل","bad"); return; } const {a,b}=route(); S.subs[b]={text:tx||"(ملف مرفق)",file:fl?fl.name:"",at:NOW(),grade:null,of:20}; notify("تم تسليم الواجب","استلم المدرب واجبك «"+LI[b].t+"» وسيقيّمه قريباً.","#tasks"); completeLesson(b,true); render(); toast("تم تسليم الواجب","ok"); setTimeout(()=>{ const s=S.subs[b]; if(s&&s.grade==null){ s.grade=17; s.fb="إجابة جيدة ومنظمة. أضف خطة لمتابعة INR بعد 3–5 أيام."; notify("تم تقييم واجبك","حصلت على 17 من 20 في «"+LI[b].t+"».","#tasks"); save(); toast("قيّم المدرب واجبك: 17/20","ok"); render(); } },8000); return; }
+  if(f.id==="cpf"){ const v=$("#cpi").value.trim().toUpperCase(); if(COUPONS[v]){ S.coupon=v; save(); toast("تم تطبيق الخصم","ok"); } else { S.coupon=null; toast("كود الخصم غير صالح","bad"); } render(); return; }
+  if(f.id==="payf"){ const ref=$("#pref").value.trim(); if(!ref){ toast("أدخل رقم العملية","bad"); return; } if(!receipt){ toast("ارفع صورة الإيصال أولاً","bad"); return; } placeOrder(PAYS[payM][0],ref,true); return; }
+  if(f.id==="verf"){ const n=$("#vern").value.trim().toUpperCase(); const x=S.certs.find(c=>c.no===n); $("#verr").innerHTML=x?`<div class="box" style="border-style:solid;border-color:var(--ok);background:var(--okb)"><b style="color:var(--ok)">${ico("check")} شهادة صالحة وموثّقة</b><p style="margin-top:6px">المتدرّب: <b>${esc(S.user.name)}</b></p><p>الدورة: <b>${esc(CI[x.cid].t)}</b></p><p class="sm">تاريخ الإصدار: ${fmtD(x.at)} · التقدير ${AR(x.g)}%</p></div>`:`<div class="box" style="border-style:solid;border-color:var(--bad);background:var(--badb)"><b style="color:var(--bad)">لم نجد شهادة بهذا الرقم</b><p class="sm" style="margin-top:4px">تأكد من الرقم كما هو مكتوب أسفل الشهادة.</p></div>`; return; }
+  if(f.id==="msgf"){ const tx=$("#msgt").value.trim(); if(!tx) return; const w=chatWith; (S.msgs[w]=S.msgs[w]||[]).push({me:1,t:tx,at:NOW()}); save(); render(); $("#chatbox").insertAdjacentHTML("beforeend",`<div class="typing">${esc(INS[w].n)} يكتب…</div>`); $("#chatbox").scrollTop=1e6; setTimeout(()=>{ S.msgs[w].push({me:0,t:"شكراً على سؤالك. سأراجعه وأرد عليك بالتفصيل، ويمكنك أيضاً طرحه في الجلسة المباشرة القادمة.",at:NOW()}); notify("رسالة جديدة","ردّ "+INS[w].n+" على رسالتك.","#messages"); save(); if(route().r==="messages") render(); },1800); return; }
+  if(f.id==="postf"){ const tx=$("#postt").value.trim(); if(!tx){ toast("اكتب منشورك","bad"); return; } S.posts.unshift({id:Date.now(),g:$("#postg").value,a:S.user.name,t:tx,at:NOW(),lk:0,me:0,cm:[]}); addXP(10,"نشر في المجتمع"); render(); return; }
+  if(f.classList.contains("cmf")){ const inp=f.querySelector("input"), tx=inp.value.trim(); if(!tx) return; S.posts.find(x=>x.id==f.dataset.post).cm.push([S.user.name,tx]); save(); render(); return; }
+  if(f.id==="proff"){ Object.assign(S.user,{name:$("#pn").value.trim()||S.user.name,phone:$("#pp").value.trim(),parent:$("#ppa").value.trim(),city:$("#pc").value.trim(),job:$("#pj").value.trim(),bio:$("#pb").value.trim()}); save(); render(); toast("تم حفظ التغييرات","ok"); return; }
+  if(f.id==="pwf"){ const a=$("#pw0").value,b=$("#pw1").value,c=$("#pw2").value; if(!a||!b||!c){ toast("املأ كل الحقول","bad"); return; } if(b.length<6){ toast("كلمة المرور الجديدة 6 أحرف على الأقل","bad"); return; } if(b!==c){ toast("كلمتا المرور غير متطابقتين","bad"); return; } f.reset(); toast("تم تحديث كلمة المرور","ok"); return; }
+  if(f.id==="revf"){ const tx=$("#revt").value.trim(); if(!tx){ toast("اكتب تقييمك","bad"); return; } const {a}=route(); (S.reviews[a]=S.reviews[a]||[]).unshift([S.user.name,+$("#revs").value,tx]); save(); toast("شكراً! نُشر تقييمك","ok"); render(); return; }
+});
+document.addEventListener("ended",e=>{ if(e.target.id==="vid"){ const l=e.target.dataset.l; if(LI[l]&&enrolled(LI[l].cid)&&!S.en[LI[l].cid].done.includes(l)){ completeLesson(l); toast("اكتمل الدرس تلقائياً بعد المشاهدة","ok"); } } },true);
+/* timers */
+setInterval(()=>{ $$("[data-cd]").forEach(el=>{ const t=+el.dataset.cd; el.textContent=left(t-NOW()); if(t-NOW()<=0&&!el.dataset.fired){ el.dataset.fired=1; render(); } }); const ex=$("[data-exend]"); if(ex){ const t=+ex.dataset.exend; ex.innerHTML=ico("clock")+" "+left(t-NOW()); if(t<=NOW()&&EX&&!EX.done){ submitExam(); toast("انتهى الوقت وتم تسليم الامتحان"); } } },1000);
+render();
+}
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js");
+    });
+  }
+</script>
+</body>
+</html>
