@@ -1,3 +1,4 @@
+alter table public.tr_lesson_progress add column if not exists video_len int;
 -- ===== CME المرحلة الثانية: تحكم المدير (عام + لكل محاضر) والمشغّل المحكوم بنسبة 90٪ =====
 create or replace function public.tr_cme_global() returns boolean language sql stable security definer set search_path to 'public' as $$
   select coalesce((select (value->>'on')::boolean from app_settings where key = 'cme_system'), true) $$;
@@ -83,12 +84,14 @@ create or replace function public.tr_lp_eval(p_uid uuid, p_lesson uuid) returns 
 declare rq jsonb := public.tr_lesson_req(p_lesson); p record; nm text; best numeric; miss jsonb := '[]'; done boolean; it record; cm boolean := public.tr_lesson_cme(p_uid, p_lesson); l lessons;
 begin
   if rq is null then return null; end if;
-  if cm and (rq->>'video_s')::int > 0 then
-    select * into l from lessons where id = p_lesson;
-    rq := rq || jsonb_build_object('video_s', greatest(60, round(0.9*coalesce(nullif(l.settings->'timeline'->>'total','')::numeric, nullif(l.duration_min,0)*60, 300)))::int, 'cme', true, 'video_pct', 90);
-  else rq := rq || jsonb_build_object('cme', false, 'video_pct', 80); end if;
   insert into tr_lesson_progress(trainee, lesson_id) values (p_uid, p_lesson) on conflict do nothing;
   select * into p from tr_lesson_progress where trainee = p_uid and lesson_id = p_lesson;
+  -- اشتراط المركز: مشاهدة الفيديو كاملاً (100٪ من مدته الفعلية) في كل الدورات، بسماحية ثانيتين لنهاية الملف
+  if (rq->>'video_s')::int > 0 then
+    select * into l from lessons where id = p_lesson;
+    rq := rq || jsonb_build_object('video_s', greatest(30, greatest(coalesce(p.video_len,0), round(0.9*coalesce(nullif(l.settings->'timeline'->>'total','')::numeric, nullif(l.duration_min,0)*60, 60))::int) - 2), 'video_pct', 100);
+  end if;
+  rq := rq || jsonb_build_object('cme', cm);
   select full_name into nm from trainees where id = p_uid;
   select max(a.pct) into best from exam_attempts a where a.lesson_id = p_lesson and not a.voided
     and (a.grading->>'trainee' = p_uid::text or (a.grading->>'trainee' is null and a.session_id is null and nm is not null and a.name = btrim(nm)))
@@ -110,3 +113,24 @@ begin
     'missing', miss, 'done', done or p.completed_at is not null, 'completed_at', coalesce(p.completed_at, case when done then now() end), 'cme', cm);
 end $$;
 revoke all on function public.tr_lp_eval(uuid,uuid) from public, anon, authenticated;
+
+alter table public.tr_lesson_progress add column if not exists video_len int;
+drop function if exists public.tr_lp_report(uuid,int,int,int,int);
+create or replace function public.tr_lp_report(p_lesson uuid, p_slide int default 0, p_add_secs int default 0, p_drills int default 0, p_vq int default 0, p_dur int default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare uid uuid := auth.uid(); p record; addv int;
+begin
+  if uid is null or not exists(select 1 from trainees where id = uid) or not public.tr_lesson_ok(p_lesson) then return null; end if;
+  insert into tr_lesson_progress(trainee, lesson_id) values (uid, p_lesson) on conflict do nothing;
+  select * into p from tr_lesson_progress where trainee = uid and lesson_id = p_lesson for update;
+  addv := greatest(0, least(coalesce(p_add_secs,0), ceil(extract(epoch from now() - p.updated_at))::int + 5, 120));
+  update tr_lesson_progress set
+    slides_max = greatest(slides_max, least(coalesce(p_slide,0), 1000)),
+    video_secs = video_secs + addv,
+    drills = greatest(drills, least(coalesce(p_drills,0), 500)),
+    vq_n = greatest(vq_n, least(coalesce(p_vq,0), 100)),
+    video_len = case when p_dur between 10 and 36000 then greatest(coalesce(video_len,0), p_dur) else video_len end,
+    updated_at = now()
+  where trainee = uid and lesson_id = p_lesson;
+  return public.tr_lp_eval(uid, p_lesson);
+end $$;
+revoke all on function public.tr_lp_report(uuid,int,int,int,int,int) from public, anon; grant execute on function public.tr_lp_report(uuid,int,int,int,int,int) to authenticated;
