@@ -20,6 +20,18 @@ const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefr
 const ERR={"Invalid login credentials":"البريد أو كلمة المرور غير صحيحة","User already registered":"هذا البريد مسجّل من قبل. سجّل الدخول بدلاً من ذلك","Email not confirmed":"لم يُؤكَّد البريد بعد. افتح رسالة التأكيد في بريدك","Password should be at least 6 characters":"كلمة المرور 6 أحرف على الأقل","Failed to fetch":"تعذّر الاتصال. تحقّق من الإنترنت"};
 const errMsg=e=>{ const m=(e&&(e.message||e.error_description||e))||"خطأ غير معروف"; for(const k in ERR) if(String(m).includes(k)) return ERR[k]; return String(m).replace(/^.*?:\s*/,""); };
 async function q(p){ const {data,error}=await p; if(error) throw error; return data; }
+/* ============ نصوص البوابة وشعارها قابلة للتعديل من الإدارة ============ */
+/* المدير يستبدل أي نص ظاهر (بما فيه صفحة الدخول والواجهة الرئيسية) ويغيّر الشعار، من «إدارة البوابة ← نصوص البوابة وشعارها» */
+let TXO={pairs:[],logo:""}, TXR=0;
+function txApply(root){ if(!root) return; const P=(TXO.pairs||[]).filter(p=>p&&p[0]&&p[0]!==p[1]);
+  if(P.length){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const pe=n.parentElement; if(!pe||pe.closest("textarea,script,style,[data-notx]")) continue; let t=n.nodeValue; const o=t; for(const [a,b] of P) if(t.includes(a)) t=t.split(a).join(b||""); if(t!==o) n.nodeValue=t; }
+    // نص موزّع على أكثر من عنصر (مثل عنوان فيه جزء ملوّن): يُستبدل العنصر كاملاً إذا طابق نصه النص المطلوب
+    root.querySelectorAll&&root.querySelectorAll("h1,h2,h3,h4,p,b,strong,a,button,label,small,span,li,legend,summary,div").forEach(el=>{ if(!el.children.length||el.closest("textarea,[data-notx]")) return; const tc=el.textContent.replace(/\s+/g," ").trim(); if(!tc||tc.length>300) return; for(const [a,b] of P) if(tc===a.replace(/\s+/g," ").trim()&&![...el.children].some(c=>/^(DIV|P|UL|OL|SECTION|ARTICLE|IMG|SVG|INPUT|BUTTON)$/i.test(c.tagName))){ el.textContent=b||""; break; } });
+    root.querySelectorAll&&root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{ if(el.closest("[data-notx]")) return; for(const at of ["placeholder","title","aria-label"]){ const v=el.getAttribute(at); if(!v) continue; let t=v; for(const [a,b] of P) if(t.includes(a)) t=t.split(a).join(b||""); if(t!==v) el.setAttribute(at,t); } }); }
+  if(TXO.logo&&root.querySelectorAll) root.querySelectorAll('img[src="img/logo.png"],img[src="./img/logo.png"]').forEach(i=>{ if(!i.closest("[data-notx]")) i.src=TXO.logo; }); }
+async function txLoad(){ try{ const r=await q(sb.from("app_settings").select("value").eq("key","tr_texts").maybeSingle()); TXO={pairs:[],logo:"",...((r&&r.value)||{})}; }catch(e){} txApply(document.body); }
+new MutationObserver(()=>{ if(TXR) return; TXR=requestAnimationFrame(()=>{ TXR=0; txApply(document.body); }); }).observe(document.documentElement,{childList:true,subtree:true});
+txLoad();
 
 function toast(m,k=""){ const el=document.createElement("div"); el.className="toast "+k; el.innerHTML=ico(k==="bad"?"info":k==="ok"?"check":"info")+`<span>${esc(m)}</span>`; $("#toasts").append(el); setTimeout(()=>el.remove(),3800); }
 function modal(html,wide){ $("#modal").innerHTML=`<div class="mb"><div class="md ${wide?"w":""}" role="dialog" aria-modal="true">${html}</div></div>`; const f=$("#modal .md input, #modal .md textarea, #modal .md button"); f&&f.focus(); }

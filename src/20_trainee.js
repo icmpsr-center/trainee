@@ -18,7 +18,7 @@ async function loadCatalog(){
   ]);
   INS={}; (ins||[]).forEach(i=>INS[i.id]={n:i.full_name||"مدرّب المركز",t:i.title||"",b:i.bio||"",ph:i.photo_url});
   REVIEWS={}; (rv||[]).forEach(r=>(REVIEWS[r.course_id]=REVIEWS[r.course_id]||[]).push([r.author_name,r.stars,r.body]));
-  CMEG=(await q(sb.rpc("tr_cme_global")).catch(()=>true))!==false;
+  CMEG=(await q(sb.rpc("tr_cme_global")).catch(()=>true))!==false; await cmeTexts();
   LI={};
   C=cs.map(c=>{
     const chapters=chs.filter(x=>x.course_id===c.id);
@@ -497,6 +497,20 @@ function vProfile(){
 }
 /* ============ ساعات التعليم الطبي المستمر (CME): البوابات الأربع والمحفظة ============ */
 const CMEST={}, CMED={}; let CMECR=null, CMEG=true;
+/* نصوص المسار المعتمد: يعدّلها المدير من «الساعات المعتمدة CME ← نصوص المسار المعتمد» حسب لوائح الجهة المانحة */
+const CMET0={st1:"ملف الممارس الصحي",st1d:"الاسم الرباعي بالعربية والإنجليزية، ورقم الترخيص، والفئة، والتخصص",st2:"إقرار بيان الاستقلالية",st2d:"الاطلاع على بيان الاستقلالية وإقرارات المحاضرين قبل البدء",st3:"إتمام المحتوى",st4:"الاختبار البعدي",st5:"استبيان تقييم الجودة",st5d:"تقييم المادة العلمية والمحاضر ومدى تحقق الأهداف",
+ stmt_title:"بيان الاستقلالية العلمية للمتدربين",stmt_sub:"ACCME / YMC Compliance Statement",stmt_intro:"تلتزم منصتنا بأعلى معايير النزاهة والاستقلالية في التعليم الطبي المستمر. تمت مراجعة هذا النشاط العلمي واعتماده لضمان خلوه من أي تأثير تجاري.",
+ fund_label:"حالة التمويل:",fund_self:"هذا النشاط التعليمي ممول ذاتياً من المنصة، ولا تملك أي جهة تجارية حق التدخل في اختيار المحاضرين أو صياغة المحتوى العلمي.",fund_grant:"هذا النشاط التعليمي مدعوم بمنحة تعليمية غير مشروطة من {grant}، ولا تملك أي جهة تجارية حق التدخل في اختيار المحاضرين أو صياغة المحتوى العلمي.",
+ coi_label:"حالة المحاضرين:",coi_head:"تم التحقق من إقرارات تضارب المصالح لجميع المحاضرين:",coi_none:"لا توجد أي علاقة مالية أو استشارية أو رعاية مع جهة تجارية ذات صلة خلال الـ24 شهراً الماضية.",coi_has:"يوجد إفصاح — {details}، ويتعهد بألا يؤثر ذلك على الموضوعية العلمية للمحتوى.",coi_missing:"لم يُسجَّل إقرار المحاضر بعد.",
+ priv_label:"حماية الخصوصية:",privacy:"لن تتم مشاركة بياناتك الشخصية أو سجل حضورك مع أي شركة تجارية أو طرف ثالث، ولا تُعرض أي إعلانات تجارية في صفحات الدورات المعتمدة أو شهاداتها.",
+ ack_btn:"أقر بالاطلاع على بيان الاستقلالية وأرغب في بدء الدورة",acked:"أقررت بالاطلاع على هذا البيان.",
+ prof_need:"أكمل بيانات «الممارس الصحي» في ملفك الشخصي، فهي تُطبع في شهادتك وكشف ساعاتك.",content_note:"تابع الدروس حتى نهايتها. المحاضرات تُحسب بعد مشاهدة الفيديو كاملاً دون تقديم وإكمال متطلباتها.",exam_note:"الاختبار البعدي: اختيار من متعدد، والنجاح بنسبة {pass}٪ على الأقل.",
+ sv_title:"استبيان تقييم جودة الدورة",sv_note:"إلزامي لإصدار الساعات. إجاباتك تصل لإدارة الجودة في المركز.",q1:"جودة المادة العلمية وحداثتها",q2:"كفاءة المحاضر ووضوح العرض",q3:"مدى تحقق الأهداف التعليمية المعلنة",q4:"ارتباط المحتوى بممارستك المهنية",scale:"١ ضعيف · ٥ ممتاز",q5:"هل كان المحتوى خالياً من أي تحيز تجاري أو ترويج لمنتج؟",q6:"ما الذي ستغيّره في ممارستك بعد هذه الدورة؟",q7:"ملاحظات واقتراحات (اختياري)",
+ done_title:"أتممت البوابات الأربع",pending:"شهادة CME بانتظار اعتماد إدارة المركز، وتُضاف الساعات إلى محفظتك فور اعتمادها.",
+ prof_title:"بيانات الممارس الصحي (للساعات المعتمدة CME)",prof_note:"إلزامية لمن يرغب في الحصول على ساعات معتمدة، وتُطبع في شهادة CME وكشف الساعات كما تكتبها.",
+ wallet_title:"محفظة الساعات المعتمدة",wallet_desc:"ساعات التعليم الطبي المستمر (CME) المعتمدة لك، مع كشف سنوي لتقديمه عند تجديد الترخيص",stmt_doc:"كشف حساب ساعات التعليم الطبي المستمر (CME)"};
+let CMET={...CMET0}; const CT=(k,v)=>{ let t=String(CMET[k]??CMET0[k]??""); if(v) for(const x in v) t=t.split("{"+x+"}").join(v[x]); return t; };
+async function cmeTexts(){ try{ const r=await q(sb.from("app_settings").select("value").eq("key","cme_texts").maybeSingle()); CMET={...CMET0,...Object.fromEntries(Object.entries((r&&r.value)||{}).filter(([,v])=>String(v||"").trim()))}; }catch(e){} }
 const CME_CATS=[["doctor","طبيب"],["pharmacist","صيدلي"],["nurse","تمريض"],["tech","فني صحي"]];
 const cmeCat=k=>(CME_CATS.find(x=>x[0]===k)||["",k||""])[1];
 const hrs=n=>{ const v=Math.round((+n||0)*100)/100; return AR(v)+" "+(v===1?"ساعة":"ساعة"); };
@@ -505,11 +519,11 @@ async function cmeDisc(cid){ if(CMED[cid]!==undefined) return CMED[cid]; try{ CM
 const cmeProfOk=()=>{ const u=S.user; return !!(u.n4a&&u.n4e&&u.lic&&u.pcat&&u.spec); };
 function cmeHero(c){ const x=c.cme; return `<div class="cme-hero"><span class="cme-b">CME</span><b>دورة معتمدة: ${hrs(x.h)} تعليم طبي مستمر</b>${x.body?`<span>${esc(x.body)}${x.ref?" · رقم الاعتماد "+esc(x.ref):""}</span>`:""}${enrolled(c.id)?`<a class="btn sm gold" href="#cme-${c.id}">${ico("award")}مسار الساعات المعتمدة</a>`:""}</div>`; }
 function cmeSteps(c,s){ const st=[
-   ["user","ملف الممارس الصحي","الاسم الرباعي بالعربية والإنجليزية، ورقم الترخيص، والفئة، والتخصص",s.profile],
-   ["shield","إقرار بيان الاستقلالية","الاطلاع على بيان الاستقلالية وإقرارات المحاضرين قبل البدء",s.ack],
-   ["play","إتمام المحتوى",`${AR(s.content.done)} من ${AR(s.content.total)} دروس`,s.content.ok],
-   ["exam","الاختبار البعدي",s.exam.has?`أعلى نتيجة ${AR(s.exam.best)}٪ · المطلوب ${AR(s.exam.pass)}٪`:"لم يُضف الاختبار بعد",s.exam.ok],
-   ["chart","استبيان تقييم الجودة","تقييم المادة العلمية والمحاضر ومدى تحقق الأهداف",s.survey]];
+   ["user",CT("st1"),CT("st1d"),s.profile],
+   ["shield",CT("st2"),CT("st2d"),s.ack],
+   ["play",CT("st3"),`${AR(s.content.done)} من ${AR(s.content.total)} دروس`,s.content.ok],
+   ["exam",CT("st4"),s.exam.has?`أعلى نتيجة ${AR(s.exam.best)}٪ · المطلوب ${AR(s.exam.pass)}٪`:"لم يُضف الاختبار بعد",s.exam.ok],
+   ["chart",CT("st5"),CT("st5d"),s.survey]];
   const cur=st.findIndex(x=>!x[3]);
   return `<div class="cme-steps">${st.map(([i,t,d,ok],k)=>`<div class="cme-st ${ok?"ok":k===cur?"cur":"lock"}"><span class="n">${ok?ico("check"):AR(k+1)}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}</div>`; }
 function vCme(cid){
@@ -518,28 +532,28 @@ function vCme(cid){
   if(CMEST[cid]===undefined||CMED[cid]===undefined){ Promise.all([cmeLoad(cid),cmeDisc(cid)]).then(render); return loading(); }
   const s=CMEST[cid], d=CMED[cid]||{}; if(!s) return empty("info","تعذّر تحميل حالة الساعات المعتمدة","");
   const ex=EXAMS.filter(e=>e.cid===cid); const pe=ex[0];
-  const fund=d.funding==="grant"?`هذا النشاط التعليمي مدعوم بمنحة تعليمية غير مشروطة${d.grant?" من "+esc(d.grant):""}، ولا تملك أي جهة تجارية حق التدخل في اختيار المحاضرين أو صياغة المحتوى العلمي.`:"هذا النشاط التعليمي ممول ذاتياً من المنصة، ولا تملك أي جهة تجارية حق التدخل في اختيار المحاضرين أو صياغة المحتوى العلمي.";
-  const coi=(d.coi||[]).length?(d.coi||[]).map(x=>`<li><b>${esc(x.name)}:</b> ${x.has?`يوجد إفصاح — ${esc(x.details||"")}، ويتعهد بألا يؤثر ذلك على الموضوعية العلمية للمحتوى.`:"لا توجد أي علاقة مالية أو استشارية أو رعاية مع جهة تجارية ذات صلة خلال الـ24 شهراً الماضية."}</li>`).join(""):`<li class="muted">لم يُسجَّل إقرار المحاضر بعد.</li>`;
+  const fund=d.funding==="grant"?esc(CT("fund_grant",{grant:d.grant||"جهة مانحة"})):esc(CT("fund_self"));
+  const coi=(d.coi||[]).length?(d.coi||[]).map(x=>`<li><b>${esc(x.name)}:</b> ${esc(x.has?CT("coi_has",{details:x.details||""}):CT("coi_none"))}</li>`).join(""):`<li class="muted">${esc(CT("coi_missing"))}</li>`;
   let act="";
-  if(!s.profile) act=`<div class="box cme-act"><p>أكمل بيانات «الممارس الصحي» في ملفك الشخصي، فهي تُطبع في شهادتك وكشف ساعاتك.</p><a class="btn gold" href="#profile">${ico("user")}إكمال ملف الممارس</a></div>`;
-  else if(!s.ack) act=`<div class="box cme-act"><button class="btn gold" data-cmeack="${cid}">${ico("check")}أقر بالاطلاع على بيان الاستقلالية وأرغب في بدء الدورة</button></div>`;
-  else if(!s.content.ok) act=`<div class="box cme-act"><p>تابع الدروس حتى نهايتها. المحاضرات المتحركة تُحسب بعد مشاهدتها كاملة وإكمال متطلباتها.</p><a class="btn gold" href="#learn-${cid}-${S.en[cid].last}">${ico("play")}متابعة الدروس</a></div>`;
-  else if(!s.exam.ok) act=`<div class="box cme-act">${pe?`<p>الاختبار البعدي: اختيار من متعدد، والنجاح بنسبة ${AR(s.exam.pass)}٪ على الأقل.</p><a class="btn gold" href="#exam-${pe.id}">${ico("exam")}الدخول إلى الاختبار البعدي</a>`:`<p>لم يُنشر الاختبار البعدي لهذه الدورة بعد. سيصلك إشعار عند إتاحته.</p>`}</div>`;
-  else if(!s.survey) act=`<form id="cmesf" class="box cme-act" data-c="${cid}"><h3>استبيان تقييم جودة الدورة</h3><p class="xs muted">إلزامي لإصدار الساعات. إجاباتك تصل لإدارة الجودة في المركز.</p>
-    ${[["q1","جودة المادة العلمية وحداثتها"],["q2","كفاءة المحاضر ووضوح العرض"],["q3","مدى تحقق الأهداف التعليمية المعلنة"],["q4","ارتباط المحتوى بممارستك المهنية"]].map(([k,t])=>`<fieldset class="cme-lk"><legend>${t}</legend>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${k}" value="${n}" required><span>${AR(n)}</span></label>`).join("")}<small>١ ضعيف · ٥ ممتاز</small></fieldset>`).join("")}
-    <fieldset class="cme-lk"><legend>هل كان المحتوى خالياً من أي تحيز تجاري أو ترويج لمنتج؟</legend><label><input type="radio" name="q5" value="yes" required><span>نعم</span></label><label><input type="radio" name="q5" value="no"><span>لا</span></label></fieldset>
-    <label class="f" for="q6">ما الذي ستغيّره في ممارستك بعد هذه الدورة؟</label><textarea id="q6" style="min-height:70px"></textarea>
-    <label class="f" for="q7">ملاحظات واقتراحات (اختياري)</label><textarea id="q7" style="min-height:60px"></textarea>
+  if(!s.profile) act=`<div class="box cme-act"><p>${esc(CT("prof_need"))}</p><a class="btn gold" href="#profile">${ico("user")}إكمال ملف الممارس</a></div>`;
+  else if(!s.ack) act=`<div class="box cme-act"><button class="btn gold" data-cmeack="${cid}">${ico("check")}${esc(CT("ack_btn"))}</button></div>`;
+  else if(!s.content.ok) act=`<div class="box cme-act"><p>${esc(CT("content_note"))}</p><a class="btn gold" href="#learn-${cid}-${S.en[cid].last}">${ico("play")}متابعة الدروس</a></div>`;
+  else if(!s.exam.ok) act=`<div class="box cme-act">${pe?`<p>${esc(CT("exam_note",{pass:AR(s.exam.pass)}))}</p><a class="btn gold" href="#exam-${pe.id}">${ico("exam")}الدخول إلى الاختبار البعدي</a>`:`<p>لم يُنشر الاختبار البعدي لهذه الدورة بعد. سيصلك إشعار عند إتاحته.</p>`}</div>`;
+  else if(!s.survey) act=`<form id="cmesf" class="box cme-act" data-c="${cid}"><h3>${esc(CT("sv_title"))}</h3><p class="xs muted">${esc(CT("sv_note"))}</p>
+    ${["q1","q2","q3","q4"].map(k=>`<fieldset class="cme-lk"><legend>${esc(CT(k))}</legend>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${k}" value="${n}" required><span>${AR(n)}</span></label>`).join("")}<small>${esc(CT("scale"))}</small></fieldset>`).join("")}
+    <fieldset class="cme-lk"><legend>${esc(CT("q5"))}</legend><label><input type="radio" name="q5" value="yes" required><span>نعم</span></label><label><input type="radio" name="q5" value="no"><span>لا</span></label></fieldset>
+    <label class="f" for="q6">${esc(CT("q6"))}</label><textarea id="q6" style="min-height:70px"></textarea>
+    <label class="f" for="q7">${esc(CT("q7"))}</label><textarea id="q7" style="min-height:60px"></textarea>
     <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn gold">إرسال التقييم</button></div></form>`;
-  else { const ce=s.cert; act=`<div class="box cme-act" style="border-color:var(--ok);background:var(--okb)"><b style="color:var(--ok)">${ico("check")} أتممت البوابات الأربع</b><p class="sm" style="margin-top:6px">${!ce?"جارٍ إنشاء طلب الشهادة…":ce.status==="approved"?`اعتُمدت شهادتك وأُضيفت ${hrs(s.hours)} إلى محفظتك.`:ce.status==="rejected"?"لم تُعتمد الشهادة. راجع المدرب أو إدارة المركز.":"شهادة CME بانتظار اعتماد إدارة المركز، وتُضاف الساعات إلى محفظتك فور اعتمادها."}</p><div class="row" style="margin-top:10px"><a class="btn sm" href="#certs">${ico("award")}شهاداتي</a><a class="btn ghost sm" href="#wallet">محفظة الساعات</a></div></div>`; }
+  else { const ce=s.cert; act=`<div class="box cme-act" style="border-color:var(--ok);background:var(--okb)"><b style="color:var(--ok)">${ico("check")} ${esc(CT("done_title"))}</b><p class="sm" style="margin-top:6px">${!ce?"جارٍ إنشاء طلب الشهادة…":ce.status==="approved"?`اعتُمدت شهادتك وأُضيفت ${hrs(s.hours)} إلى محفظتك.`:ce.status==="rejected"?"لم تُعتمد الشهادة. راجع المدرب أو إدارة المركز.":esc(CT("pending"))}</p><div class="row" style="margin-top:10px"><a class="btn sm" href="#certs">${ico("award")}شهاداتي</a><a class="btn ghost sm" href="#wallet">محفظة الساعات</a></div></div>`; }
   return `<a class="sm" style="color:var(--blue)" href="#course-${cid}">→ صفحة الدورة</a>
   <div class="ph" style="margin-top:8px"><div><h1>مسار الساعات المعتمدة</h1><p>${esc(c.t)} · ${hrs(s.hours)} CME${s.body?" · "+esc(s.body):""}${s.ref?" · رقم الاعتماد "+esc(s.ref):""}</p></div></div>
   ${s.expired?`<div class="box" style="border-color:var(--bad);margin-bottom:12px"><p class="sm">انتهت صلاحية اعتماد هذه الدورة في ${fmtD(s.until)}. تواصل مع إدارة المركز قبل المتابعة.</p></div>`:""}
   ${cmeSteps(c,s)}${act}
-  <details class="card pad cme-disc"${s.ack?"":" open"}><summary><b>بيان الاستقلالية العلمية للمتدربين</b> <small class="muted">ACCME / YMC Compliance Statement</small></summary>
-   <p>تلتزم منصتنا بأعلى معايير النزاهة والاستقلالية في التعليم الطبي المستمر. تمت مراجعة هذا النشاط العلمي واعتماده لضمان خلوه من أي تأثير تجاري.</p>
-   <ul><li><b>حالة التمويل:</b> ${fund}</li><li><b>حالة المحاضرين:</b> تم التحقق من إقرارات تضارب المصالح لجميع المحاضرين:<ul>${coi}</ul></li><li><b>حماية الخصوصية:</b> لن تتم مشاركة بياناتك الشخصية أو سجل حضورك مع أي شركة تجارية أو طرف ثالث، ولا تُعرض أي إعلانات تجارية في صفحات الدورات المعتمدة أو شهاداتها.</li></ul>
-   ${s.ack?`<p class="xs muted">${ico("check")} أقررت بالاطلاع على هذا البيان.</p>`:""}</details>`;
+  <details class="card pad cme-disc"${s.ack?"":" open"}><summary><b>${esc(CT("stmt_title"))}</b> <small class="muted">${esc(CT("stmt_sub"))}</small></summary>
+   <p>${esc(CT("stmt_intro"))}</p>
+   <ul><li><b>${esc(CT("fund_label"))}</b> ${fund}</li><li><b>${esc(CT("coi_label"))}</b> ${esc(CT("coi_head"))}<ul>${coi}</ul></li><li><b>${esc(CT("priv_label"))}</b> ${esc(CT("privacy"))}</li></ul>
+   ${s.ack?`<p class="xs muted">${ico("check")} ${esc(CT("acked"))}</p>`:""}</details>`;
 }
 async function cmeCredits(){ if(CMECR) return CMECR; CMECR=await q(sb.from("tr_cme_credits").select("*").eq("trainee",ME.id).order("earned_at",{ascending:false})).catch(()=>[]); return CMECR; }
 let walletYear="all";
@@ -548,7 +562,7 @@ function vWallet(){
   const yrs=[...new Set(CMECR.map(x=>new Date(x.earned_at).getFullYear()))].sort((a,b)=>b-a);
   const rows=CMECR.filter(x=>walletYear==="all"||new Date(x.earned_at).getFullYear()==walletYear), tot=rows.reduce((a,x)=>a+(+x.hours||0),0), all=CMECR.reduce((a,x)=>a+(+x.hours||0),0);
   const cur=CI&&C.filter(c=>c.cme&&enrolled(c.id)&&!CMECR.some(x=>x.course_id===c.id));
-  return `<div class="ph"><div><h1>محفظة الساعات المعتمدة</h1><p>ساعات التعليم الطبي المستمر (CME) المعتمدة لك، مع كشف سنوي لتقديمه عند تجديد الترخيص</p></div>${CMECR.length?`<button class="btn gold" data-act="cmestmt">${ico("dl")}كشف حساب الساعات</button>`:""}</div>
+  return `<div class="ph"><div><h1>${esc(CT("wallet_title"))}</h1><p>${esc(CT("wallet_desc"))}</p></div>${CMECR.length?`<button class="btn gold" data-act="cmestmt">${ico("dl")}كشف حساب الساعات</button>`:""}</div>
   ${!cmeProfOk()?`<div class="box" style="border-color:var(--gold);background:var(--goldbg);margin-bottom:12px"><p class="sm">أكمل بيانات «الممارس الصحي» (الاسم الرباعي ورقم الترخيص والفئة والتخصص) في <a href="#profile">ملفك الشخصي</a>، فهي شرط لاحتساب الساعات وتُطبع في الكشف.</p></div>`:""}
   <div class="grid g3"><div class="card pad stat"><b>${hrs(all)}</b><span>إجمالي الساعات المعتمدة</span></div><div class="card pad stat"><b>${hrs(CMECR.filter(x=>new Date(x.earned_at).getFullYear()===new Date().getFullYear()).reduce((a,x)=>a+(+x.hours||0),0))}</b><span>ساعات ${AR(new Date().getFullYear()).replace(/٬/g,"")}</span></div><div class="card pad stat"><b>${AR(CMECR.length)}</b><span>نشاطاً معتمداً</span></div></div>
   ${yrs.length>1?`<div class="chips" style="margin-top:14px"><button class="chip ${walletYear==="all"?"on":""}" data-wy="all">كل السنوات</button>${yrs.map(y=>`<button class="chip ${walletYear==y?"on":""}" data-wy="${y}">${y}</button>`).join("")}</div>`:""}
@@ -558,11 +572,11 @@ function vWallet(){
 function cmeStatement(){ const u=S.user, rows=CMECR.filter(x=>walletYear==="all"||new Date(x.earned_at).getFullYear()==walletYear), tot=rows.reduce((a,x)=>a+(+x.hours||0),0);
   const w=window.open("","_blank"); if(!w){ toast("اسمح بالنوافذ المنبثقة لطباعة الكشف","bad"); return; }
   w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف ساعات CME — ${esc(u.n4a||u.name)}</title><style>body{font-family:Cairo,Tahoma,sans-serif;color:#0b2a5b;margin:28px}h1{font-size:20px;margin:6px 0}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}td,th{border:1px solid #c9d3ea;padding:7px;text-align:right}th{background:#eef3fb}.hd{display:flex;gap:14px;align-items:center;border-bottom:3px solid #c9a13b;padding-bottom:10px}.hd img{width:64px}.k{color:#5b6782;font-size:12px}.f{margin-top:18px;font-size:12px;color:#5b6782}@media print{button{display:none}}</style></head><body>
-   <div class="hd"><img src="${location.origin}${location.pathname.replace(/[^/]*$/,"")}img/logo.png" alt=""><div><b>المركز الدولي للدراسات والأبحاث الطبية والصيدلانية</b><div class="k" dir="ltr">International Center for Medical and Pharmaceutical Studies and Research</div><h1>كشف حساب ساعات التعليم الطبي المستمر (CME)</h1></div></div>
+   <div class="hd"><img src="${location.origin}${location.pathname.replace(/[^/]*$/,"")}img/logo.png" alt=""><div><b>المركز الدولي للدراسات والأبحاث الطبية والصيدلانية</b><div class="k" dir="ltr">International Center for Medical and Pharmaceutical Studies and Research</div><h1>${esc(CT("stmt_doc"))}</h1></div></div>
    <p>الاسم: <b>${esc(u.n4a||u.name)}</b> · <span dir="ltr">${esc(u.n4e||"")}</span><br>رقم الترخيص المهني: <b>${esc(u.lic||"—")}</b> · الفئة: ${esc(cmeCat(u.pcat))} · التخصص: ${esc(u.spec||"—")}<br>الفترة: ${walletYear==="all"?"كل السنوات":walletYear} · تاريخ الإصدار: ${new Date().toLocaleDateString("ar-EG")}</p>
    <table><tr><th>#</th><th>النشاط التعليمي</th><th>الجهة المعتمِدة</th><th>رقم الاعتماد</th><th>رقم الشهادة</th><th>التاريخ</th><th>الساعات</th></tr>${rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.course_title||"")}</td><td>${esc(x.body||"")}</td><td>${esc(x.ref||"")}</td><td dir="ltr">${esc(x.cert_no)}</td><td>${new Date(x.earned_at).toLocaleDateString("ar-EG")}</td><td>${(+x.hours).toFixed(2)}</td></tr>`).join("")}<tr><th colspan="6">المجموع</th><th>${tot.toFixed(2)}</th></tr></table>
    <p class="f">يمكن التحقق من كل شهادة برقمها على: ${location.origin}${location.pathname}#verify</p><button onclick="print()">طباعة / حفظ PDF</button><script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close(); }
-function cmeProfileCard(){ const u=S.user; return `<form id="cmepf" class="card pad"><h3>بيانات الممارس الصحي (للساعات المعتمدة CME)</h3><p class="xs muted">إلزامية لمن يرغب في الحصول على ساعات معتمدة، وتُطبع في شهادة CME وكشف الساعات كما تكتبها.</p><div class="grid g2" style="gap:0 14px">
+function cmeProfileCard(){ const u=S.user; return `<form id="cmepf" class="card pad"><h3>${esc(CT("prof_title"))}</h3><p class="xs muted">${esc(CT("prof_note"))}</p><div class="grid g2" style="gap:0 14px">
    <div><label class="f" for="cn4a">الاسم الرباعي بالعربية</label><input type="text" id="cn4a" value="${esc(u.n4a)}" placeholder="الاسم الأول والأب والجد واللقب"></div>
    <div><label class="f" for="cn4e">Full name in English</label><input type="text" id="cn4e" dir="ltr" value="${esc(u.n4e)}" placeholder="First Father Grandfather Family"></div>
    <div><label class="f" for="clic">رقم الترخيص المهني (رقم القيد بالمجلس الطبي)</label><input type="text" id="clic" dir="ltr" value="${esc(u.lic)}"></div>
