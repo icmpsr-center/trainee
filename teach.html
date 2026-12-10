@@ -410,6 +410,10 @@ td.n{text-align:end}
 .cover .cat,.cover .hrt{position:absolute;z-index:2}
 .toasts{pointer-events:none}.toast{pointer-events:auto}
 .lecframe{background:#fff}.lecframe iframe{display:block;width:100%;height:85vh;min-height:520px;border:0;background:#fff}
+.xp-cel{position:relative;text-align:center;display:grid;gap:10px;justify-items:center;padding:10px 4px;overflow:hidden}.xp-cel .xp-ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2);animation:xpPop .6s cubic-bezier(.2,1.6,.4,1)}.xp-cel .xp-ic svg{width:40px;height:40px}
+.xp-conf{position:absolute;inset:0;pointer-events:none}.xp-conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:xpFall 1.8s ease-in forwards}
+@keyframes xpFall{to{top:110%;opacity:.2}}@keyframes xpPop{from{transform:scale(.3)}to{transform:scale(1)}}
+.xpt td,.xpt th{padding:6px}.xpt input,.xpt select{padding:6px 8px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -427,6 +431,14 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const AR=n=>Number(n||0).toLocaleString("ar-EG");
 const money=n=>"$"+(Math.round((+n||0)*100)/100).toLocaleString("en-US");
 const DAY=864e5, HOUR=36e5, NOW=()=>Date.now();
+// التحفيز والنقاط: القيم الافتراضية، وكلها قابلة للتعديل من «إدارة البوابة ← التحفيز والنقاط»
+const XP_DEF={on:true, cme:"separate", level_xp:500, daily:3, levels:["مبتدئ","متعلّم","مجتهد","متقدّم","خبير","سفير المركز"],
+  pts:{lesson:20,lecture:60,quiz:40,assignment:50,live:40,exam_pass:150,exam_try:30,cert:200,post:10,enroll:30,enroll_free:10},
+  badges:[{id:"streak",ic:"flame",t:"متعلّم مثابر",d:"نشاط {n} أيام متتالية",r:"streak",n:5,on:true},{id:"reader",ic:"book",t:"قارئ نهم",d:"التسجيل في {n} دورات",r:"enrolled",n:3,on:true},{id:"cert1",ic:"award",t:"أول شهادة",d:"إصدار {n} شهادة",r:"certs",n:1,on:true},{id:"ace",ic:"exam",t:"نجم الاختبارات",d:"الدرجة الكاملة في اختبار",r:"perfect",n:1,on:true},{id:"tasks",ic:"task",t:"ملتزم بالمواعيد",d:"تسليم {n} واجبات",r:"subs",n:2,on:true},{id:"done10",ic:"check",t:"منجز",d:"إكمال {n} دروس",r:"lessons",n:10,on:true},{id:"expert",ic:"trophy",t:"خبير",d:"{n} شهادات",r:"certs",n:3,on:true},{id:"talk",ic:"chat",t:"متواصل",d:"مراسلة مدرب",r:"msg",n:1,on:true},{id:"lvl5",ic:"trophy",t:"صاعد",d:"الوصول إلى المستوى {n}",r:"level",n:5,on:true},{id:"daily7",ic:"flame",t:"يومي",d:"تحقيق الهدف اليومي {n} أيام",r:"daily",n:7,on:true}]};
+const XP_LBL={lesson:"إكمال درس",lecture:"إكمال محاضرة مسجّلة (المشاهدة حتى النهاية)",quiz:"اجتياز اختبار قصير",assignment:"تسليم واجب",live:"حضور جلسة مباشرة",exam_pass:"نجاح في امتحان شامل",exam_try:"محاولة امتحان شامل",cert:"إصدار شهادة",post:"نشر في المجتمع",enroll:"تفعيل دورة مدفوعة",enroll_free:"التسجيل في دورة مجانية"};
+const XP_RULES={streak:"أيام متتالية",enrolled:"عدد الدورات المسجّلة",certs:"عدد الشهادات",perfect:"درجة كاملة في اختبار",subs:"عدد الواجبات المسلّمة",lessons:"عدد الدروس المكتملة",msg:"مراسلة مدرب",level:"المستوى",daily:"أيام تحقيق الهدف اليومي"};
+let XPC={...XP_DEF};
+const xpMerge=v=>{ v=v||{}; return {...XP_DEF, ...v, pts:{...XP_DEF.pts, ...(v.pts||{})}, levels:Array.isArray(v.levels)&&v.levels.length?v.levels:XP_DEF.levels, badges:Array.isArray(v.badges)&&v.badges.length?v.badges:XP_DEF.badges}; };
 const T=t=>typeof t==="number"?t:Date.parse(t);
 const fmtD=t=>new Date(T(t)).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
 const fmtDT=t=>new Date(T(t)).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
@@ -617,7 +629,7 @@ const toLocal=v=>{ if(!v) return ""; const d=new Date(v); d.setMinutes(d.getMinu
 const fromLocal=v=>v?new Date(v).toISOString():null;
 
 /* ---------- shell ---------- */
-function nav(){ const n=[["المحتوى",[["courses","grid","الدورات"],["students","users","الطلاب المسجّلون"],["grading","task","تصحيح الواجبات"],["messages","chat","رسائل الطلاب"]]]]; if(CERTOK) n[0][1].push(["certs","award","اعتماد الشهادات"]); if(ADMIN) n.push(["الإدارة",[["cme","award","الساعات المعتمدة CME"],["texts","pen","نصوص البوابة وشعارها"],["orders","bag","طلبات الدفع"],["payments","shield","وسائل الدفع"],["coupons","gift","الكوبونات"]]]); return n; }
+function nav(){ const n=[["المحتوى",[["courses","grid","الدورات"],["students","users","الطلاب المسجّلون"],["grading","task","تصحيح الواجبات"],["messages","chat","رسائل الطلاب"]]]]; if(CERTOK) n[0][1].push(["certs","award","اعتماد الشهادات"]); if(ADMIN) n.push(["الإدارة",[["cme","award","الساعات المعتمدة CME"],["texts","pen","نصوص البوابة وشعارها"],["orders","bag","طلبات الدفع"],["payments","shield","وسائل الدفع"],["coupons","gift","الكوبونات"],["xp","trophy","التحفيز والنقاط"]]]); return n; }
 function shell(route,body,anim){
   return `<header class="top"><div class="in">
    <a class="lg" href="./" aria-label="بوابة المتدرّب"><img src="img/logo.png" alt="شعار ICMPSR"></a>
@@ -677,6 +689,32 @@ document.addEventListener("submit",async e=>{ const f=e.target; if(f.id!=="cmetf
   await busy(btn,async()=>{ await q(sb.from("app_settings").upsert({key:"cme_texts",value:v,updated_at:new Date().toISOString()})); await cmeTexts(); toast("حُفظت نصوص المسار المعتمد، وتظهر للمتدرّبين فوراً","ok"); render(); }); },true);
 /* محرر نصوص البوابة وشعارها (للمدير) */
 let TXE=null;
+/* ---------- التحفيز والنقاط (للمدير) ---------- */
+let XPA=null, RWA=null; const XP_ICS=["flame","book","award","exam","task","check","trophy","chat","star","heart","bell","video","play","gift","shield","user"];
+function vXpAdmin(){ if(!ADMIN) return empty("lock","للمدير فقط","");
+  if(!XPA){ Promise.all([q(sb.from("tr_xp_cfg").select("value").eq("id",1).maybeSingle()).catch(()=>null), q(sb.from("tr_rewards").select("*").order("cost")).catch(()=>[])]).then(([c,r])=>{ XPA=xpMerge(c&&c.value); RWA=r||[]; render(); }); return loading(); }
+  const C=XPA;
+  return `<div class="ph"><div><h1>التحفيز والنقاط</h1><p>نقاط كل نشاط، والمستويات، والشارات، والهدف اليومي، والمكافآت، وفصل الدورات المعتمدة. يُطبَّق فوراً على كل المتدرّبين.</p></div></div>
+  <form id="xpf" class="stack" style="gap:14px">
+   <div class="card pad stack" style="gap:10px"><label class="row" style="gap:8px"><input type="checkbox" id="xpOn" ${C.on!==false?"checked":""} style="width:auto"> تشغيل نظام النقاط والإنجازات</label>
+    <label class="f" for="xpCme">الدورات المعتمدة (CME)</label><select id="xpCme"><option value="separate"${C.cme==="separate"?" selected":""}>نقاط منفصلة ولوحة متصدرين خاصة (لا تدخل في الترتيب العام ولا في المكافآت)</option><option value="exclude"${C.cme==="exclude"?" selected":""}>مستثناة من النقاط كلياً</option><option value="same"${C.cme==="same"?" selected":""}>مثل الدورات الاعتيادية</option></select>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><label class="f" style="flex:1 1 180px">نقاط كل مستوى<input type="number" id="xpLx" min="50" value="${+C.level_xp||500}"></label><label class="f" style="flex:1 1 180px">الهدف اليومي (عدد الأنشطة)<input type="number" id="xpDaily" min="1" max="20" value="${+C.daily||3}"></label></div>
+    <label class="f" for="xpLv">أسماء المستويات بالترتيب (سطر لكل مستوى؛ ما بعد الأخير يأخذ آخر اسم)</label><textarea id="xpLv" rows="4">${esc((C.levels||[]).join("\n"))}</textarea></div>
+   <div class="card pad"><h3>نقاط كل نشاط</h3><p class="xs muted">ضع 0 لإيقاف النقاط على نشاط معيّن.</p><div class="scroll"><table class="xpt"><tbody>${Object.keys(XP_LBL).map(k=>`<tr><td>${XP_LBL[k]}</td><td style="width:120px"><input type="number" min="0" data-pk="${k}" value="${+C.pts[k]||0}"></td></tr>`).join("")}</tbody></table></div></div>
+   <div class="card pad"><div class="row"><h3 style="flex:1">الشارات</h3><button type="button" class="btn sm ghost" data-xpb="add">+ شارة</button></div><p class="xs muted">في الوصف اكتب {n} ليظهر الرقم المطلوب.</p><div class="scroll"><table class="xpt"><thead><tr><th>مفعّلة</th><th>الاسم</th><th>الوصف</th><th>الشرط</th><th>العدد</th><th>الأيقونة</th><th></th></tr></thead><tbody>${(C.badges||[]).map((b,i)=>`<tr data-bi="${i}"><td><input type="checkbox" data-bf="on" ${b.on!==false?"checked":""} style="width:auto"></td><td><input data-bf="t" value="${esc(b.t||"")}"></td><td><input data-bf="d" value="${esc(b.d||"")}"></td><td><select data-bf="r">${Object.entries(XP_RULES).map(([k,n])=>`<option value="${k}"${k===b.r?" selected":""}>${n}</option>`).join("")}</select></td><td style="width:90px"><input type="number" min="1" data-bf="n" value="${+b.n||1}"></td><td><select data-bf="ic">${XP_ICS.map(x=>`<option${x===b.ic?" selected":""}>${x}</option>`).join("")}</select></td><td><button type="button" class="btn sm ghost" data-xpb="del" data-i="${i}">${ico("x")}</button></td></tr>`).join("")}</tbody></table></div></div>
+   <div class="row"><button class="btn gold">حفظ إعدادات التحفيز</button><button type="button" class="btn ghost" data-xpb="def">القيم الافتراضية</button></div></form>
+  <div class="card pad" style="margin-top:16px"><h3>المكافآت (تُستبدل بالنقاط)</h3><div class="stack" style="gap:8px;margin-top:10px">${RWA.map(r=>`<form class="row rwf" data-id="${esc(r.id)}" style="gap:8px;flex-wrap:wrap"><input value="${esc(r.title)}" style="flex:2 1 220px" aria-label="المكافأة"><input type="number" min="1" value="${r.cost}" style="max-width:120px" aria-label="النقاط"><input value="${esc(r.coupon||"")}" placeholder="كود كوبون مرتبط (اختياري)" style="max-width:200px;direction:ltr"><label class="row sm" style="gap:6px"><input type="checkbox" ${r.active?"checked":""} style="width:auto"> مفعّلة</label><button class="btn sm">حفظ</button></form>`).join("")}
+   <form id="rwnf" class="row" style="gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px"><input id="rwT" placeholder="مكافأة جديدة، مثل: خصم 20% على دورة" style="flex:2 1 220px" required><input type="number" id="rwC" min="1" placeholder="النقاط" style="max-width:120px" required><input id="rwK" placeholder="كود كوبون (اختياري)" style="max-width:200px;direction:ltr"><button class="btn sm gold">إضافة</button></form></div></div>`; }
+function xpRead(){ const C={...XPA}; C.on=$("#xpOn").checked; C.cme=$("#xpCme").value; C.level_xp=Math.max(50,+$("#xpLx").value||500); C.daily=Math.max(1,+$("#xpDaily").value||3); C.levels=$("#xpLv").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  C.pts={}; document.querySelectorAll("[data-pk]").forEach(i=>C.pts[i.dataset.pk]=Math.max(0,+i.value||0));
+  C.badges=[...document.querySelectorAll("[data-bi]")].map((tr,i)=>{ const g=k=>tr.querySelector(`[data-bf="${k}"]`); return {id:(XPA.badges[i]||{}).id||("b"+Date.now()+i), on:g("on").checked, t:g("t").value.trim(), d:g("d").value.trim(), r:g("r").value, n:Math.max(1,+g("n").value||1), ic:g("ic").value}; }).filter(b=>b.t); return C; }
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-xpb]"); if(!t||!XPA) return; e.preventDefault(); e.stopImmediatePropagation(); const a=t.dataset.xpb; XPA=xpRead();
+  if(a==="add") XPA.badges.push({id:"b"+Date.now(),on:true,t:"شارة جديدة",d:"إكمال {n} دروس",r:"lessons",n:5,ic:"star"});
+  else if(a==="del") XPA.badges.splice(+t.dataset.i,1); else if(a==="def"){ XPA=xpMerge({}); } render(); });
+document.addEventListener("submit",async e=>{ const f=e.target; if(!(f.id==="xpf"||f.id==="rwnf"||f.classList.contains("rwf"))) return; e.preventDefault(); e.stopImmediatePropagation(); const btn=f.querySelector("button:not([type=button])");
+  if(f.id==="xpf"){ const C=xpRead(); await busy(btn,async()=>{ await q(sb.from("tr_xp_cfg").upsert({id:1,value:C,updated_at:new Date().toISOString()})); XPA=C; toast("حُفظت إعدادات التحفيز وتُطبَّق على كل المتدرّبين","ok"); }); return; }
+  if(f.id==="rwnf"){ await busy(btn,async()=>{ await q(sb.from("tr_rewards").insert({id:"r"+Date.now().toString(36),title:$("#rwT").value.trim(),cost:+$("#rwC").value,coupon:$("#rwK").value.trim()||null,active:true})); XPA=null; toast("أُضيفت المكافأة","ok"); render(); }); return; }
+  const [ti,co,cp,ac]=f.querySelectorAll("input"); await busy(btn,async()=>{ await q(sb.from("tr_rewards").update({title:ti.value.trim(),cost:+co.value,coupon:cp.value.trim()||null,active:ac.checked}).eq("id",f.dataset.id)); toast("حُفظت المكافأة","ok"); }); });
 function vTexts(){ if(!ADMIN) return empty("lock","للمدير فقط","");
   if(!TXE) TXE={pairs:(TXO.pairs||[]).map(p=>[...p]),logo:TXO.logo||""};
   return `<div data-notx><div class="ph"><div><h1>نصوص البوابة وشعارها</h1><p>غيّر أي نص يظهر في بوابة المتدرّب ولوحة المحاضر، بما فيها صفحة تسجيل الدخول والواجهة الرئيسية، وغيّر الشعار. انسخ النص كما يظهر في الصفحة، واكتب بديله.</p></div></div>
@@ -936,7 +974,7 @@ function render(){
   const h=location.hash.slice(1)||"courses"; let m, body, r=h;
   if((m=h.match(/^course-([0-9a-f-]{36})$/))){ r="courses"; body=vCourse(m[1]); }
   else if((m=h.match(/^students-([0-9a-f-]{36})$/))){ r="students"; body=vStudents(m[1]); }
-  else body=({courses:vCourses,students:()=>vStudents(),grading:vGrading,messages:vMessages,certs:vCerts,cme:vCmeAdmin,texts:vTexts,orders:vOrders,payments:vPayments,coupons:vCoupons}[h]||vCourses)();
+  else body=({courses:vCourses,students:()=>vStudents(),grading:vGrading,messages:vMessages,certs:vCerts,cme:vCmeAdmin,texts:vTexts,orders:vOrders,payments:vPayments,coupons:vCoupons,xp:vXpAdmin}[h]||vCourses)();
   const y=window.scrollY, same=render.last===h; render.last=h;
   $("#app").innerHTML=shell(r,body,!same); if(same) window.scrollTo(0,y);
   const cb=$("#chatbox"); if(cb) cb.scrollTop=cb.scrollHeight;

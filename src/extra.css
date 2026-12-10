@@ -31,3 +31,7 @@
 .cover .cat,.cover .hrt{position:absolute;z-index:2}
 .toasts{pointer-events:none}.toast{pointer-events:auto}
 .lecframe{background:#fff}.lecframe iframe{display:block;width:100%;height:85vh;min-height:520px;border:0;background:#fff}
+.xp-cel{position:relative;text-align:center;display:grid;gap:10px;justify-items:center;padding:10px 4px;overflow:hidden}.xp-cel .xp-ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2);animation:xpPop .6s cubic-bezier(.2,1.6,.4,1)}.xp-cel .xp-ic svg{width:40px;height:40px}
+.xp-conf{position:absolute;inset:0;pointer-events:none}.xp-conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:xpFall 1.8s ease-in forwards}
+@keyframes xpFall{to{top:110%;opacity:.2}}@keyframes xpPop{from{transform:scale(.3)}to{transform:scale(1)}}
+.xpt td,.xpt th{padding:6px}.xpt input,.xpt select{padding:6px 8px}

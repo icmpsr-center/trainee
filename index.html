@@ -415,6 +415,10 @@ td.n{text-align:end}
 .cover .cat,.cover .hrt{position:absolute;z-index:2}
 .toasts{pointer-events:none}.toast{pointer-events:auto}
 .lecframe{background:#fff}.lecframe iframe{display:block;width:100%;height:85vh;min-height:520px;border:0;background:#fff}
+.xp-cel{position:relative;text-align:center;display:grid;gap:10px;justify-items:center;padding:10px 4px;overflow:hidden}.xp-cel .xp-ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2);animation:xpPop .6s cubic-bezier(.2,1.6,.4,1)}.xp-cel .xp-ic svg{width:40px;height:40px}
+.xp-conf{position:absolute;inset:0;pointer-events:none}.xp-conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:xpFall 1.8s ease-in forwards}
+@keyframes xpFall{to{top:110%;opacity:.2}}@keyframes xpPop{from{transform:scale(.3)}to{transform:scale(1)}}
+.xpt td,.xpt th{padding:6px}.xpt input,.xpt select{padding:6px 8px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -432,6 +436,14 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const AR=n=>Number(n||0).toLocaleString("ar-EG");
 const money=n=>"$"+(Math.round((+n||0)*100)/100).toLocaleString("en-US");
 const DAY=864e5, HOUR=36e5, NOW=()=>Date.now();
+// التحفيز والنقاط: القيم الافتراضية، وكلها قابلة للتعديل من «إدارة البوابة ← التحفيز والنقاط»
+const XP_DEF={on:true, cme:"separate", level_xp:500, daily:3, levels:["مبتدئ","متعلّم","مجتهد","متقدّم","خبير","سفير المركز"],
+  pts:{lesson:20,lecture:60,quiz:40,assignment:50,live:40,exam_pass:150,exam_try:30,cert:200,post:10,enroll:30,enroll_free:10},
+  badges:[{id:"streak",ic:"flame",t:"متعلّم مثابر",d:"نشاط {n} أيام متتالية",r:"streak",n:5,on:true},{id:"reader",ic:"book",t:"قارئ نهم",d:"التسجيل في {n} دورات",r:"enrolled",n:3,on:true},{id:"cert1",ic:"award",t:"أول شهادة",d:"إصدار {n} شهادة",r:"certs",n:1,on:true},{id:"ace",ic:"exam",t:"نجم الاختبارات",d:"الدرجة الكاملة في اختبار",r:"perfect",n:1,on:true},{id:"tasks",ic:"task",t:"ملتزم بالمواعيد",d:"تسليم {n} واجبات",r:"subs",n:2,on:true},{id:"done10",ic:"check",t:"منجز",d:"إكمال {n} دروس",r:"lessons",n:10,on:true},{id:"expert",ic:"trophy",t:"خبير",d:"{n} شهادات",r:"certs",n:3,on:true},{id:"talk",ic:"chat",t:"متواصل",d:"مراسلة مدرب",r:"msg",n:1,on:true},{id:"lvl5",ic:"trophy",t:"صاعد",d:"الوصول إلى المستوى {n}",r:"level",n:5,on:true},{id:"daily7",ic:"flame",t:"يومي",d:"تحقيق الهدف اليومي {n} أيام",r:"daily",n:7,on:true}]};
+const XP_LBL={lesson:"إكمال درس",lecture:"إكمال محاضرة مسجّلة (المشاهدة حتى النهاية)",quiz:"اجتياز اختبار قصير",assignment:"تسليم واجب",live:"حضور جلسة مباشرة",exam_pass:"نجاح في امتحان شامل",exam_try:"محاولة امتحان شامل",cert:"إصدار شهادة",post:"نشر في المجتمع",enroll:"تفعيل دورة مدفوعة",enroll_free:"التسجيل في دورة مجانية"};
+const XP_RULES={streak:"أيام متتالية",enrolled:"عدد الدورات المسجّلة",certs:"عدد الشهادات",perfect:"درجة كاملة في اختبار",subs:"عدد الواجبات المسلّمة",lessons:"عدد الدروس المكتملة",msg:"مراسلة مدرب",level:"المستوى",daily:"أيام تحقيق الهدف اليومي"};
+let XPC={...XP_DEF};
+const xpMerge=v=>{ v=v||{}; return {...XP_DEF, ...v, pts:{...XP_DEF.pts, ...(v.pts||{})}, levels:Array.isArray(v.levels)&&v.levels.length?v.levels:XP_DEF.levels, badges:Array.isArray(v.badges)&&v.badges.length?v.badges:XP_DEF.badges}; };
 const T=t=>typeof t==="number"?t:Date.parse(t);
 const fmtD=t=>new Date(T(t)).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
 const fmtDT=t=>new Date(T(t)).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
@@ -614,7 +626,7 @@ const insOf=c=>INS[c.ins]||{n:"مدرّب المركز",t:"",b:""};
 
 async function loadMe(){
   const uid=ME.id;
-  const [tr,en,pr,nt,wi,od,qz,ex,sb_,ce,nf,ac,ms,rd,rw,pm,exl]=await Promise.all([
+  const [tr,en,pr,nt,wi,od,qz,ex,sb_,ce,nf,ac,ms,rd,rw,pm,exl,xc]=await Promise.all([
     q(sb.from("trainees").select("*").eq("id",uid).maybeSingle()),
     q(sb.from("tr_enrollments").select("*").eq("trainee",uid)),
     q(sb.from("tr_progress").select("item_id,course_id,done_at").eq("trainee",uid)),
@@ -631,13 +643,15 @@ async function loadMe(){
     q(sb.from("tr_redemptions").select("reward_id,code").eq("trainee",uid)),
     q(sb.from("tr_rewards").select("*").eq("active",true).order("cost")),
     q(sb.from("tr_pay_methods").select("*").eq("active",true).order("sort")),
-    q(sb.rpc("tr_exam_list")).catch(()=>[])
+    q(sb.rpc("tr_exam_list")).catch(()=>[]),
+    q(sb.from("tr_xp_cfg").select("value").eq("id",1).maybeSingle()).catch(()=>null)
   ]);
+  XPC=xpMerge(xc&&xc.value);
   if(!tr) return false;
   const cart=S?S.cart:loadCart();
   S={logged:true,cart:cart.filter(id=>CI[id]),
     user:{name:tr.full_name||"متدرّب",email:tr.email||ME.email,phone:tr.phone||"",parent:tr.parent_phone||"",city:tr.city||"",bio:tr.bio||"",job:tr.job||"",n4a:tr.cme_name_ar||"",n4e:tr.cme_name_en||"",lic:tr.license_no||"",pcat:tr.prof_cat||"",spec:tr.specialty||""},
-    xp:tr.xp,pts:tr.points,prefs:tr.prefs||{},en:{},notes:{},bm:[],wish:wi.map(w=>w.course_id).filter(id=>CI[id]),
+    xp:tr.xp,pts:tr.points,cmexp:tr.cme_xp||0,prefs:tr.prefs||{},en:{},notes:{},bm:[],wish:wi.map(w=>w.course_id).filter(id=>CI[id]),
     orders:od.map(o=>({id:o.order_no,uid:o.id,items:o.courses,sub:+o.subtotal,disc:+o.discount,total:+o.total,method:(PAY.find(p=>p.code===o.method)||pm.find(p=>p.code===o.method)||{label:o.method}).label,status:o.status==="approved"?"مكتمل":o.status==="rejected"?"مرفوض":"قيد المراجعة",note:o.admin_note,at:T(o.created_at),ref:o.ref})),
     quiz:{},exams:{},subs:{},certs:ce.filter(x=>(x.status||"approved")==="approved").map(x=>({no:x.cert_no,cid:x.course_id,at:T(x.issued_at),g:x.grade,cme:x.cme})),pcerts:ce.filter(x=>x.status&&x.status!=="approved").map(x=>({no:x.cert_no,cid:x.course_id,at:T(x.issued_at),st:x.status,note:x.note})),
     notifs:nf.map(n=>({id:n.id,t:n.title,m:n.body,l:n.link,at:T(n.created_at),r:n.read?1:0})),
@@ -652,12 +666,22 @@ async function loadMe(){
   ms.forEach(m=>(S.msgs[m.instructor]=S.msgs[m.instructor]||[]).push({me:m.from_trainee?1:0,t:m.body,at:T(m.created_at)}));
   return true;
 }
-async function refresh(){ const done=S?Object.values(S.en).filter(e=>e.doneAt).length:0; await loadMe(); saveCart(); render(); return Object.values(S.en).filter(e=>e.doneAt).length>done; }
+async function refresh(){ const done=S?Object.values(S.en).filter(e=>e.doneAt).length:0; await loadMe(); saveCart(); render(); setTimeout(xpCheck,400); return Object.values(S.en).filter(e=>e.doneAt).length>done; }
 
 const enrolled=cid=>!!(S&&S.en[cid]);
 const prog=cid=>{ const e=S.en[cid]; if(!e||!CI[cid]) return 0; return Math.round(e.done.length/CI[cid].L.length*100); };
 const unread=()=>S.notifs.filter(n=>!n.r).length;
-const level=()=>{ const lv=Math.floor(S.xp/500)+1; return {lv,cur:S.xp%500,need:500}; };
+const level=()=>{ const L=Math.max(50,+XPC.level_xp||500), lv=Math.floor(S.xp/L)+1, N=XPC.levels||[]; return {lv,cur:S.xp%L,need:L,name:N[Math.min(lv-1,N.length-1)]||""}; };
+const todayN=()=>S.act[dayKey(new Date())]||0;
+const dailyDays=()=>Object.values(S.act).filter(n=>n>=(+XPC.daily||3)).length;
+function badgeList(){ const st=streak(), lv=level().lv, totalDone=Object.values(S.en).reduce((a,e)=>a+e.done.length,0);
+  const val={streak:st, enrolled:Object.keys(S.en).length, certs:S.certs.length, perfect:Object.values(S.quiz).filter(x=>x.s===x.t&&x.t>0).length, subs:Object.keys(S.subs).length, lessons:totalDone, msg:Object.values(S.msgs).filter(m=>m.some(x=>x.me)).length, level:lv, daily:dailyDays()};
+  return (XPC.badges||[]).filter(b=>b.on!==false).map(b=>({...b, d:String(b.d||"").replace("{n}",AR(b.n||1)), ok:(val[b.r]||0)>=(+b.n||1), v:val[b.r]||0})); }
+// احتفال بالشارة الجديدة أو المستوى الجديد (نافذة بهوية المركز مرة واحدة لكل إنجاز)
+function xpCheck(){ if(!S||XPC.on===false) return; const k="icm_xp_"+ME.id, lv=level(), got=badgeList().filter(b=>b.ok).map(b=>b.id); let old=null; try{ old=JSON.parse(localStorage.getItem(k)||"null"); }catch(_){}
+  try{ localStorage.setItem(k,JSON.stringify({lv:lv.lv,b:got})); }catch(_){} if(!old) return; const nb=got.filter(x=>!old.b.includes(x)).map(x=>badgeList().find(b=>b.id===x)), up=lv.lv>old.lv;
+  if(!nb.length&&!up) return; const conf=[...Array(36)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${["#c9a13b","#0b2a5b","#e2c271","#1d4f91"][i%4]};animation-delay:${(i%9)*0.08}s;transform:rotate(${i*23}deg)"></i>`).join("");
+  modal(`<div class="xp-cel"><div class="xp-conf" aria-hidden="true">${conf}</div><span class="xp-ic">${ico(up?"trophy":nb[0].ic||"award")}</span><h2>${up?`مبروك! وصلت إلى المستوى ${AR(lv.lv)}${lv.name?" · "+esc(lv.name):""}`:"مبروك! شارة جديدة"}</h2>${nb.map(b=>`<p><b>${esc(b.t)}</b> — ${esc(b.d)}</p>`).join("")}<p class="muted sm">استمر في التعلّم لتكسب المزيد من النقاط والشارات</p><a class="btn gold" href="#xp" data-close>عرض إنجازاتي</a></div>`); }
 function streak(){ let n=0; const d=new Date(); if(!S.act[dayKey(d)]) d.setDate(d.getDate()-1); while(S.act[dayKey(d)]&&n<999){ n++; d.setDate(d.getDate()-1); } return n; }
 
 /* ============ ui helpers ============ */
@@ -715,8 +739,8 @@ function vHome(){
   return `<section class="hero"><div class="row" style="align-items:center;gap:18px">
    <div style="flex:1 1 320px"><p class="muted sm">أهلاً بك</p><h1 style="color:#fff">${esc(S.user.name)}</h1>
    ${c?`<p class="muted" style="margin-top:6px">تابع من حيث توقفت: <b style="color:#fff">${esc(ll.t)}</b> في «${esc(c.t)}»</p><div class="row" style="margin-top:14px"><a class="btn gold" href="#learn-${c.id}-${ll.id}">${ico("play")}استمر في التعلم</a><a class="btn ghost" style="color:#fff;border-color:#ffffff40;background:transparent" href="#catalog">تصفّح الدورات</a></div>`:`<p class="muted" style="margin-top:6px">ابدأ دورتك الأولى من الكتالوج.</p><a class="btn gold" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`}</div>
-   <div class="row" style="gap:14px">${c?`<div class="ring" style="--p:${prog(c.id)}"><b>${AR(prog(c.id))}%</b></div>`:""}<div><div class="row" style="gap:6px;color:var(--gold)">${ico("flame")}<b style="font-size:22px">${AR(streak())}</b></div><span class="muted sm">أيام متتالية</span></div><div><div class="row" style="gap:6px;color:var(--gold)">${ico("trophy")}<b style="font-size:22px">${AR(lv.lv)}</b></div><span class="muted sm">المستوى</span></div></div>
-  </div></section>
+   <div class="row" style="gap:14px">${c?`<div class="ring" style="--p:${prog(c.id)}"><b>${AR(prog(c.id))}%</b></div>`:""}<div><div class="row" style="gap:6px;color:var(--gold)">${ico("flame")}<b style="font-size:22px">${AR(streak())}</b></div><span class="muted sm">أيام متتالية</span></div><div><div class="row" style="gap:6px;color:var(--gold)">${ico("trophy")}<b style="font-size:22px">${AR(lv.lv)}</b></div><span class="muted sm">المستوى${lv.name?" · "+esc(lv.name):""}</span></div>${XPC.on!==false?`<a href="#xp" style="color:inherit"><div class="ring" style="--p:${Math.min(100,todayN()/(+XPC.daily||3)*100)}"><b>${AR(Math.min(todayN(),+XPC.daily||3))}/${AR(+XPC.daily||3)}</b></div><span class="muted sm">هدف اليوم</span></a>`:""}</div>
+  </div></section>${XPC.on!==false&&streak()>0&&!todayN()?`<div class="box" style="margin-top:12px;border-color:var(--gold)"><p class="sm">${ico("flame")} لديك <b>${AR(streak())}</b> أيام متتالية من التعلّم. أكمل درساً واحداً اليوم لتحافظ على سلسلتك.</p></div>`:""}
   <div class="grid g4" style="margin-top:16px">
    ${[["book","الدورات المسجلة",Object.keys(S.en).length,"#my"],["check","دورات مكتملة",comp,"#my"],["clock","ساعات تعلّم",hours,"#results"],["award","شهادات",certs,"#certs"]].map(([i,t,v,h])=>`<a class="card pad stat" href="${h}"><div class="ic">${ico(i)}</div><b class="num">${AR(v)}</b><span>${t}</span></a>`).join("")}
   </div>
@@ -1023,16 +1047,17 @@ function vVerify(){
   return `<div class="card pad" style="max-width:640px;margin:0 auto"><div style="text-align:center"><span class="av" style="width:70px;height:70px;margin:0 auto;background:var(--soft);color:var(--navy2);border:0">${ico("shield")}</span><h1 style="margin-top:10px">التحقق من شهادة</h1><p class="muted">أدخل رقم الشهادة الموجود أسفلها للتأكد من صحتها</p></div><form id="verf" class="row" style="margin-top:16px"><input type="text" id="vern" placeholder="مثال: ICM-2026-004817" style="flex:1;direction:ltr;text-align:right" aria-label="رقم الشهادة"><button class="btn gold">تحقق الآن</button></form><div id="verr" style="margin-top:16px"></div><p class="xs muted" style="margin-top:10px">تعرض النتيجة اسم المتدرّب والدورة وتاريخ الإصدار فقط، دون أي بيانات حساسة.</p></div>`;
 }
 let xpTab="over", LB=null;
+let lbScope="all", lbCourse="";
 function vXP(){
-  const lv=level(), st=streak();
-  if(xpTab==="lb"&&!LB){ q(sb.rpc("tr_leaderboard")).then(r=>{ LB=r; render(); }).catch(e=>{ LB=[]; toast(errMsg(e),"bad"); }); }
-  const totalDone=Object.values(S.en).reduce((a,e)=>a+e.done.length,0);
-  const badges=[["flame","متعلّم مثابر","نشاط 5 أيام متتالية",st>=5],["book","قارئ نهم","التسجيل في 3 دورات",Object.keys(S.en).length>=3],["award","أول شهادة","إكمال دورة كاملة",S.certs.length>=1],["exam","نجم الاختبارات","100% في اختبار",Object.values(S.quiz).some(x=>x.s===x.t&&x.t>0)],["task","ملتزم بالمواعيد","تسليم واجبين",Object.keys(S.subs).length>=2],["check","منجز","إكمال 10 دروس",totalDone>=10],["trophy","خبير","3 شهادات",S.certs.length>=3],["chat","متواصل","مراسلة مدرب",Object.values(S.msgs).some(m=>m.some(x=>x.me))]];
+  if(XPC.on===false) return `<div class="ph"><div><h1>النقاط والإنجازات</h1></div></div>`+empty("trophy","نظام النقاط متوقف حالياً","");
+  const lv=level(), st=streak(), badges=badgeList(), dn=+XPC.daily||3;
+  const lbKey=lbScope+":"+lbCourse; if(xpTab==="lb"&&(!LB||LB.k!==lbKey)){ LB={k:lbKey,r:null}; q(sb.rpc("tr_leaderboard2",{scope:lbScope,c:lbCourse||null})).catch(()=>lbScope==="all"?q(sb.rpc("tr_leaderboard")):[]).then(r=>{ if(LB&&LB.k===lbKey){ LB.r=r||[]; render(); } }).catch(e=>{ LB.r=[]; toast(errMsg(e),"bad"); }); }
+  const myC=Object.keys(S.en).filter(k=>CI[k]); if(lbScope==="course"&&!lbCourse&&myC.length){ lbCourse=myC[0]; }
   return `<div class="ph"><div><h1>النقاط والإنجازات</h1><p>اكسب نقاطاً من التعلّم والاختبارات والمشاركة، واستبدلها بمكافآت</p></div></div>
-  <div class="hero"><div class="row" style="gap:20px"><div class="ring" style="--p:${lv.cur/lv.need*100}"><b>${AR(lv.lv)}</b></div><div style="flex:1 1 200px"><p class="muted sm">المستوى ${AR(lv.lv)}</p><h2 style="color:#fff">${AR(S.xp)} نقطة خبرة</h2><p class="muted sm">${AR(lv.need-lv.cur)} نقطة للمستوى التالي</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(S.pts)}</b><p class="muted sm">نقاط قابلة للاستبدال</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(st)}</b><p class="muted sm">أيام متتالية</p></div></div></div>
+  <div class="hero"><div class="row" style="gap:20px"><div class="ring" style="--p:${lv.cur/lv.need*100}"><b>${AR(lv.lv)}</b></div><div style="flex:1 1 200px"><p class="muted sm">المستوى ${AR(lv.lv)}${lv.name?" · <b style='color:var(--gold)'>"+esc(lv.name)+"</b>":""}</p><h2 style="color:#fff">${AR(S.xp)} نقطة خبرة</h2><p class="muted sm">${AR(lv.need-lv.cur)} نقطة للمستوى التالي</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(S.pts)}</b><p class="muted sm">نقاط قابلة للاستبدال</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(st)}</b><p class="muted sm">أيام متتالية</p></div><div><b style="font-size:24px;color:var(--gold)">${AR(Math.min(todayN(),dn))}/${AR(dn)}</b><p class="muted sm">هدف اليوم</p></div>${XPC.cme==="separate"&&S.cmexp?`<div><b style="font-size:24px;color:var(--gold)">${AR(S.cmexp)}</b><p class="muted sm">نقاط الدورات المعتمدة</p></div>`:""}</div></div>
   <div class="tabs" style="margin-top:16px">${[["over","الإنجازات"],["lb","المتصدرون"],["rw","المكافآت"]].map(([k,t])=>`<button class="tab ${xpTab===k?"on":""}" data-xt="${k}">${t}</button>`).join("")}</div>
-  ${xpTab==="over"?`<div class="grid g4">${badges.map(([i,t,d,ok])=>`<div class="badge ${ok?"":"no"}"><span class="ic">${ico(i)}</span><div><b class="sm">${t}</b><p class="xs muted">${d}</p></div></div>`).join("")}</div><div class="card pad" style="margin-top:16px"><h3>طرق كسب النقاط</h3><div class="grid g4" style="margin-top:10px">${[["إكمال درس","20"],["اجتياز اختبار","40"],["تسليم واجب","50"],["نجاح في امتحان شامل","150"],["إصدار شهادة","200"],["حضور جلسة","40"],["نشر في المجتمع","10"],["تفعيل دورة","30"]].map(([t,p])=>`<div class="row sm"><span style="flex:1">${t}</span><span class="tag t-gold">+${AR(p)}</span></div>`).join("")}</div></div>`
-  :xpTab==="lb"?(!LB?loading():`<div class="card pad scroll"><table><thead><tr><th>#</th><th>المتدرّب</th><th class="n">النقاط</th></tr></thead><tbody>${LB.map((x,i)=>`<tr style="${x.me?"background:var(--goldbg)":""}"><td><span class="tag ${i<3?"t-gold":""}">${AR(i+1)}</span></td><td>${esc(x.full_name)}${x.me?" (أنت)":""}</td><td class="n num">${AR(x.xp)}</td></tr>`).join("")}</tbody></table></div>`)
+  ${xpTab==="over"?`<div class="grid g4">${badges.map(b=>`<div class="badge ${b.ok?"":"no"}"><span class="ic">${ico(b.ic||"award")}</span><div><b class="sm">${esc(b.t)}</b><p class="xs muted">${esc(b.d)}${b.ok?"":` · ${AR(Math.min(b.v,+b.n||1))}/${AR(+b.n||1)}`}</p></div></div>`).join("")}</div><div class="card pad" style="margin-top:16px"><h3>طرق كسب النقاط</h3><div class="grid g4" style="margin-top:10px">${Object.entries(XPC.pts).filter(([k,p])=>+p>0&&XP_LBL[k]).map(([k,p])=>`<div class="row sm"><span style="flex:1">${XP_LBL[k]}</span><span class="tag t-gold">+${AR(p)}</span></div>`).join("")}</div>${XPC.cme==="separate"?`<p class="xs muted" style="margin-top:10px">نقاط الدورات المعتمدة (CME) تُحسب منفصلة ولها لوحة متصدرين خاصة.</p>`:XPC.cme==="exclude"?`<p class="xs muted" style="margin-top:10px">الدورات المعتمدة (CME) لا تدخل في نظام النقاط.</p>`:""}</div>`
+  :xpTab==="lb"?`<div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap">${[["all","الترتيب العام"],["week","متصدرو الأسبوع"],["course","متصدرو الدورة"],...(XPC.cme==="separate"?[["cme","الدورات المعتمدة"]]:[])].map(([k,t])=>`<button class="btn sm ${lbScope===k?"gold":"ghost"}" data-lbs="${k}">${t}</button>`).join("")}${lbScope==="course"?`<select id="lbc" style="max-width:260px">${myC.map(k=>`<option value="${k}"${k===lbCourse?" selected":""}>${esc(CI[k].t)}</option>`).join("")}</select>`:""}</div>${!LB||!LB.r?loading():LB.r.length?`<div class="card pad scroll"><table><thead><tr><th>#</th><th>المتدرّب</th><th class="n">النقاط</th></tr></thead><tbody>${LB.r.map((x,i)=>`<tr style="${x.me?"background:var(--goldbg)":""}"><td><span class="tag ${i<3?"t-gold":""}">${AR(i+1)}</span></td><td>${esc(x.full_name)}${x.me?" (أنت)":""}</td><td class="n num">${AR(x.xp)}</td></tr>`).join("")}</tbody></table></div>`:empty("trophy","لا توجد نقاط في هذه اللوحة بعد","كن أول المتصدرين!")}`
   :`<div class="grid g2">${REWARDS.map(r=>{ const got=S.red.includes(r.id); return `<div class="card pad row"><span class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2)">${ico("gift")}</span><div style="flex:1"><b>${esc(r.title)}</b><p class="xs muted">${AR(r.cost)} نقطة${got&&S.redCodes[r.id]?" · الكود: "+esc(S.redCodes[r.id]):""}</p></div>${got?`<span class="tag t-ok">تم الاستبدال</span>`:`<button class="btn sm gold" data-redeem="${r.id}" ${S.pts<r.cost?"disabled":""}>استبدال</button>`}</div>`; }).join("")||empty("gift","لا توجد مكافآت حالياً","")}</div>`}`;
 }
 let chatWith=null;
@@ -1286,6 +1311,7 @@ document.addEventListener("click",async e=>{
   if(d.copy){ copy(d.copy); return; }
   if(d.shareCert){ const x=S.certs.find(c=>c.no===d.shareCert); copy(`أكملت دورة «${CI[x.cid].t}» من المركز الدولي للدراسات والأبحاث الطبية والصيدلانية (ICMPSR). رقم الشهادة: ${x.no} — للتحقق: ${location.origin+location.pathname}#verify`); return; }
   if(d.xt){ xpTab=d.xt; render(); return; }
+  if(d.lbs){ lbScope=d.lbs; LB=null; render(); return; }
   if(d.redeem){ const r=REWARDS.find(x=>x.id===d.redeem); await busy(t,async()=>{ const code=await q(sb.rpc("tr_redeem",{r:r.id})); await refresh(); modal(`<div style="text-align:center"><span class="av" style="width:70px;height:70px;margin:0 auto;background:var(--goldbg);color:var(--gold2);border:0">${ico("gift")}</span><h2 style="margin-top:10px">تم الاستبدال</h2><p class="muted" style="margin-top:6px">${esc(r.title)}${code?`<br>استخدم الكود <b style="direction:ltr;display:inline-block">${esc(code)}</b> في السلة.`:"<br>سيتواصل معك فريق المركز."}</p><button class="btn gold" style="margin-top:14px" data-close>تم</button></div>`); }); return; }
   if(d.chatw){ chatWith=d.chatw; render(); return; }
   if(d.chat){ chatWith=d.chat; return; }
@@ -1307,6 +1333,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",async e=>{
   const t=e.target;
   if(t.id==="catsort"){ catSort=t.value; render(); }
+  if(t.id==="lbc"){ lbCourse=t.value; LB=null; render(); }
   if(t.id==="catlvl"){ catLvl=t.value; render(); }
   if(t.dataset.pref){ S.prefs[t.dataset.pref]=t.checked?1:0; try{ await q(sb.from("trainees").update({prefs:S.prefs}).eq("id",ME.id)); toast("حُفظت التفضيلات","ok"); }catch(err){ toast(errMsg(err),"bad"); } }
   if(t.id==="prec"&&t.files[0]){ const f=t.files[0]; if(f.size>8*1024*1024){ toast("حجم الملف كبير جداً (الحد 8MB)","bad"); t.value=""; return; } receipt=f; toast("تم اختيار الإيصال","ok"); }
@@ -1357,7 +1384,7 @@ async function boot(){
       else AUTHMSG="";
     } else S=null;
   }catch(err){ console.error(err); toast(errMsg(err),"bad"); }
-  READY=true; render();
+  READY=true; render(); setTimeout(xpCheck,800);
 }
 sb.auth.onAuthStateChange((ev)=>{ if(ev==="SIGNED_OUT"&&S){ S=null; ME=null; render(); } if(ev==="PASSWORD_RECOVERY"){ location.hash="#profile"; toast("اكتب كلمة مرور جديدة في «تغيير كلمة المرور»"); } });
 render(); boot();

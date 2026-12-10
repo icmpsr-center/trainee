@@ -1,7 +1,7 @@
 // بوابة المتدرّب — Service Worker
 // الصفحات (index.html وteach.html) تُجلب من الشبكة أولاً حتى يظهر كل تحديث فوراً، والنسخة المحفوظة احتياط عند انقطاع الإنترنت.
 // لا يخزّن أي طلب لقاعدة البيانات.
-const CACHE = "trainee-v21";
+const CACHE = "trainee-v22";
 const FONTS = "trainee-fonts-v1";
 const SHELL = ["./img/logo.png", "./icon-192.png", "./icon-512.png", "./manifest.json"];
 const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
