@@ -35,3 +35,19 @@
 .xp-conf{position:absolute;inset:0;pointer-events:none}.xp-conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:xpFall 1.8s ease-in forwards}
 @keyframes xpFall{to{top:110%;opacity:.2}}@keyframes xpPop{from{transform:scale(.3)}to{transform:scale(1)}}
 .xpt td,.xpt th{padding:6px}.xpt input,.xpt select{padding:6px 8px}
+
+/* الأسئلة التفاعلية داخل الفيديو */
+.vq-ov{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:vqin .18s ease}
+@keyframes vqin{from{opacity:0}to{opacity:1}}
+.vq-box{background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:18px;max-width:520px;width:100%;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:5px solid var(--gold,#c9a227);max-height:90vh;overflow:auto}
+.vq-box.ok{border-top-color:var(--ok,#15803d)}.vq-box.bad{border-top-color:var(--bad,#b91c1c)}
+.vq-h{display:flex;align-items:center;gap:8px;color:var(--navy,#0f172a)}.vq-h svg{width:20px;height:20px}
+.vq-q{font-weight:700;font-size:1.05rem;margin:10px 0;line-height:1.7}
+.vq-o{display:grid;gap:8px}.vq-o .btn{justify-content:flex-start;text-align:start;white-space:normal;min-height:46px;line-height:1.5}
+.vq-ex{background:var(--soft,#f1f5f9);border-radius:10px;padding:8px 10px;margin-top:8px}
+#vqbar{padding:8px 2px 0}.vq-track{position:relative;height:8px;background:var(--line,#e2e8f0);border-radius:6px;margin-top:6px}
+.vq-track i{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--gold,#c9a227);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.vq-track i.ok{background:var(--ok,#15803d)}.vq-track i.bad{background:var(--bad,#b91c1c)}
+.vq-ed summary{cursor:pointer;list-style:none}.vq-stage{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:6px}
+.vq-qe{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px}.vq-oe{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+@media (max-width:560px){.vq-oe{grid-template-columns:1fr}}

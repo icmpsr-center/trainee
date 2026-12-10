@@ -263,7 +263,7 @@ const driveId=u=>{ const m=String(u||"").match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{
 function mediaFrame(u){ const y=ytId(u), d=driveId(u); if(y) return `https://www.youtube-nocookie.com/embed/${y}?rel=0&modestbranding=1`; if(d) return `https://drive.google.com/file/d/${d}/preview`; return null; }
 function lessonBody(c,l,x){
   const wm=`<div class="wm" id="wm">${esc(S.user.name)} · ${esc(S.user.phone||S.user.email)}</div>`;
-  if(l.ty==="v"){ const u=x.video_url||""; if(!u) return `<div class="stage">${empty("video","لم يُرفع فيديو هذا الدرس بعد","")}</div>`; const fr=mediaFrame(u); return `<div class="stage">${fr?`<iframe src="${esc(fr)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0" title="${esc(l.t)}"></iframe>`:`<video id="vid" src="${esc(u)}" controls controlsList="nodownload" disablePictureInPicture playsinline oncontextmenu="return false" data-l="${l.id}"></video>`}${wm}</div>`; }
+  if(l.ty==="v"){ const u=x.video_url||""; if(!u) return `<div class="stage">${empty("video","لم يُرفع فيديو هذا الدرس بعد","")}</div>`; if(vqOn()&&vqList(x).length&&!vqDrive(u)) return `<div class="stage"><div data-vq="${l.id}" style="width:100%;height:100%"></div>${wm}</div><div id="vqbar" data-l="${l.id}" hidden></div>`; const fr=mediaFrame(u); return `<div class="stage">${fr?`<iframe src="${esc(fr)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0" title="${esc(l.t)}"></iframe>`:`<video id="vid" src="${esc(u)}" controls controlsList="nodownload" disablePictureInPicture playsinline oncontextmenu="return false" data-l="${l.id}"></video>`}${wm}</div>`; }
   if(l.ty==="f"){ const u=x.file_url||""; const fr=mediaFrame(u)||(u?u:null); return fr?`<div class="stage" style="aspect-ratio:4/5;max-height:80vh"><iframe src="${esc(fr)}" style="width:100%;height:100%;border:0;background:#fff" title="${esc(l.t)}"></iframe>${wm}</div>`:`<div class="stage">${empty("file","لم يُرفع الملف بعد","")}</div>`; }
   if(l.ty==="k"){ const cs=(x.cards||[]).filter(k=>k&&(k[0]||k.front)); if(!cs.length) return `<div class="pad" style="background:var(--soft)">${empty("cards","لا توجد بطاقات بعد","")}</div>`; const cd=cs[cardIx%cs.length]; const f=cd[0]||cd.front, b=cd[1]||cd.back; return `<div class="pad" style="background:var(--soft)"><div class="flash ${cardFlip?"fl":""}" data-flip tabindex="0" role="button" aria-label="اقلب البطاقة"><div class="fi"><div class="fa">${esc(f)}</div><div class="fb">${esc(b)}</div></div></div><div class="row" style="margin-top:12px"><span class="muted sm">بطاقة ${AR(cardIx%cs.length+1)} من ${AR(cs.length)} · اضغط البطاقة لقلبها</span><span class="sp"></span><button class="btn ghost sm" data-card="again">راجعها لاحقاً</button><button class="btn sm" data-card="know">عرفتها</button></div></div>`; }
   if(l.ty==="q") return `<div class="pad" style="background:var(--soft)" id="quizbox">${quizHtml(c,l)}</div>`;
@@ -295,6 +295,7 @@ function playerTab(c,l){
 function doneModal(cid){ modal(`<div style="text-align:center"><div class="ring" style="--p:100;margin:0 auto"><b style="background:var(--card);color:var(--gold2)">${ico("award")}</b></div><h2 style="margin-top:12px">مبروك! أكملت البرنامج</h2><p class="muted" style="margin-top:6px">أكملت كل متطلبات دورة «${esc(CI[cid]?CI[cid].t:"")}». شهادتك الآن بانتظار اعتماد إدارة المركز، ويصلك إشعار عند صدورها.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn gold" href="#certs" data-close>شهاداتي</a><button class="btn ghost" data-close>حسناً</button></div></div>`); }
 async function completeLesson(lid,silent){
   const l=LI[lid], e=S.en[l.cid]; if(!e||e.done.includes(lid)) return;
+  if(l.ty==="v"&&!(await vqOk(lid))){ toast("أجب إجابة صحيحة عن أسئلة الفيديو أولاً، ثم أكمل الدرس","bad"); return; }
   try{ await q(sb.from("tr_progress").insert({trainee:ME.id,item_id:lid,course_id:l.cid})); }catch(err){ if(!/duplicate/.test(err.message||"")){ toast(errMsg(err),"bad"); return; } }
   e.done.push(lid); if(!silent) toast("+ نقاط · إكمال درس","ok");
   const newCert=await refresh();
@@ -795,3 +796,62 @@ async function boot(){
 }
 sb.auth.onAuthStateChange((ev)=>{ if(ev==="SIGNED_OUT"&&S){ S=null; ME=null; render(); } if(ev==="PASSWORD_RECOVERY"){ location.hash="#profile"; toast("اكتب كلمة مرور جديدة في «تغيير كلمة المرور»"); } });
 render(); boot();
+
+/* ---------- الأسئلة التفاعلية داخل الفيديو (مشترك) ---------- */
+const vqYt=u=>{ const m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m&&m[1]; };
+const vqDrive=u=>/drive\.google\.com|docs\.google\.com/.test(String(u||""));
+const vqFmt=t=>{ t=Math.max(0,Math.round(+t||0)); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); };
+const vqParse=s=>{ const m=String(s||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/^(\d+)(?:[:：.](\d{1,2}))?$/); if(!m) return null; return m[2]!=null?(+m[1])*60+(+m[2]):+m[1]; };
+const vqList=x=>((x&&x.questions)||[]).map((q,qi)=>({...q,qi})).filter(q=>q&&q.t!=null&&q.q&&Array.isArray(q.o)&&q.o.filter(Boolean).length>=2).sort((a,b)=>a.t-b.t);
+let YTP=null; const ytApi=()=>YTP||(YTP=new Promise((ok,no)=>{ if(window.YT&&window.YT.Player) return ok(); const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ try{ prev&&prev(); }catch(_){} ok(); }; const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>{ YTP=null; no(new Error("تعذّر تحميل مشغّل YouTube")); }; document.head.append(s); }));
+// واجهة موحّدة للتحكم في فيديو MP4 أو YouTube (روابط Google Drive لا تسمح بالتحكم في الوقت)
+async function vqPlayer(host,url){
+  const y=vqYt(url);
+  if(y){ await ytApi(); const d=document.createElement("div"); host.innerHTML=""; host.append(d); let P; await new Promise(ok=>{ P=new YT.Player(d,{videoId:y,host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",playerVars:{rel:0,modestbranding:1,playsinline:1},events:{onReady:ok}}); });
+    return {kind:"yt",el:P.getIframe(),time:()=>P.getCurrentTime?.()||0,dur:()=>P.getDuration?.()||0,pause:()=>P.pauseVideo?.(),play:()=>P.playVideo?.(),seek:t=>P.seekTo?.(t,true),playing:()=>P.getPlayerState?.()===1,destroy:()=>{ try{ P.destroy(); }catch(_){} }}; }
+  if(vqDrive(url)) return null;
+  let v=host.tagName==="VIDEO"?host:host.querySelector("video"); if(!v){ v=document.createElement("video"); v.src=url; v.controls=true; v.playsInline=true; v.setAttribute("controlsList","nodownload"); v.disablePictureInPicture=true; v.oncontextmenu=()=>false; v.style.cssText="width:100%;height:100%;background:#000;display:block"; host.innerHTML=""; host.append(v); }
+  return {kind:"mp4",el:v,time:()=>v.currentTime||0,dur:()=>v.duration||0,pause:()=>v.pause(),play:()=>v.play().catch(()=>{}),seek:t=>{ v.currentTime=t; },playing:()=>!v.paused&&!v.ended,destroy:()=>{ try{ v.pause(); }catch(_){} }};
+}
+
+/* ---------- الأسئلة التفاعلية داخل الفيديو: جهة المتدرّب ---------- */
+const VQS={}; // VQS[درس] = {qi: true/false} إجابات المتدرّب المحفوظة
+async function vqLoad(lid){ if(VQS[lid]) return VQS[lid]; const m={}; try{ const r=await q(sb.from("tr_vq_answers").select("qi,correct").eq("item_id",lid)); (r||[]).forEach(a=>m[a.qi]=!!a.correct); }catch(_){} VQS[lid]=m; return m; }
+const vqOn=()=>XPC.vq_on!==false;
+async function vqOk(lid){ const x=CONTENT[lid]; if(!vqOn()||!x||vqDrive(x.video_url)) return true; const req=vqList(x).filter(q=>q.req); if(!req.length) return true; const m=await vqLoad(lid); return req.every(q=>m[q.qi]); }
+function vqBar(lid,P){ const b=document.getElementById("vqbar"); if(!b||b.dataset.l!==lid) return; const d=P.dur(), qs=vqList(CONTENT[lid]), m=VQS[lid]||{}; if(!d||!qs.length){ b.hidden=true; return; } b.hidden=false;
+  b.innerHTML=`<span class="xs muted">${ico("exam")} ${AR(qs.length)} أسئلة داخل الفيديو${qs.some(q=>q.req)?" · الإجابة مطلوبة لإكمال الدرس":""}</span><div class="vq-track" dir="ltr">${qs.map(q=>`<i class="${m[q.qi]?"ok":m[q.qi]===false?"bad":""}" style="left:${Math.min(99,q.t/d*100)}%" title="${vqFmt(q.t)}"></i>`).join("")}</div>`; }
+function vqAsk(lid,q,P,done){
+  try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_){}
+  const ov=document.createElement("div"); ov.className="vq-ov"; document.body.append(ov);
+  const opts=(q.o||[]).map((o,i)=>[o,i]).filter(([o])=>o);
+  const ask=()=>{ ov.innerHTML=`<div class="vq-box" role="dialog" aria-modal="true"><div class="vq-h">${ico("exam")}<b>سؤال سريع</b><span class="sp"></span><span class="xs">${vqFmt(q.t)}</span></div><p class="vq-q">${esc(q.q)}</p><div class="vq-o">${opts.map(([o,i])=>`<button type="button" class="btn ghost" data-vqa="${i}">${esc(o)}</button>`).join("")}</div>${q.req?`<p class="xs muted" style="margin-top:10px">الإجابة مطلوبة لمتابعة الفيديو</p>`:`<div class="row" style="margin-top:10px"><span class="sp"></span><button type="button" class="btn ghost sm" data-vqs>تخطَّ</button></div>`}</div>`; };
+  ask();
+  ov.onclick=async e=>{ const t=e.target.closest("[data-vqa],[data-vqs],[data-vqn],[data-vqr],[data-vqt]"); if(!t) return;
+    if(t.dataset.vqs!==undefined||t.dataset.vqn!==undefined){ ov.remove(); done(); return; }
+    if(t.dataset.vqt!==undefined){ ask(); return; }
+    if(t.dataset.vqr!==undefined){ ov.remove(); const prev=vqList(CONTENT[lid]).filter(x=>x.t<q.t).pop(); P.seek(Math.max(prev?prev.t+0.5:0,q.t-45)); done(true); return; }
+    const ch=+t.dataset.vqa; ov.querySelectorAll("[data-vqa]").forEach(b=>b.disabled=true);
+    let ok=ch===+q.a, pts=0;
+    if(enrolled(LI[lid]?.cid)){ try{ const r=await q2(sb.rpc("tr_vq_answer",{item:lid,qi:q.qi,choice:ch})); ok=!!r.correct; pts=+r.pts||0; }catch(err){ toast(errMsg(err),"bad"); } }
+    const m=VQS[lid]||(VQS[lid]={}); m[q.qi]=ok||!!m[q.qi]; if(pts>0){ toast(`+${AR(pts)} نقطة · إجابة صحيحة`,"ok"); try{ xpCheck&&xpCheck(); }catch(_){} }
+    ov.innerHTML=`<div class="vq-box ${ok?"ok":"bad"}" role="dialog" aria-modal="true"><div class="vq-h">${ico(ok?"check":"info")}<b>${ok?"إجابة صحيحة":"إجابة غير صحيحة"}</b></div><p class="vq-q">${esc(q.q)}</p>${ok?`<p class="sm"><b>${esc(q.o[ch])}</b></p>`:`<p class="sm">اخترت: ${esc(q.o[ch]||"")}${q.req?"":` · الصحيح: <b>${esc(q.o[+q.a]||"")}</b>`}</p>`}${q.ex&&(ok||!q.req)?`<p class="sm vq-ex">${esc(q.ex)}</p>`:""}
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><span class="sp"></span>${ok||!q.req?`<button type="button" class="btn gold" data-vqn>متابعة الفيديو</button>`:`<button type="button" class="btn ghost" data-vqr>أعد مشاهدة المقطع</button><button type="button" class="btn gold" data-vqt>حاول مرة أخرى</button>`}</div></div>`;
+  };
+}
+const q2=async p=>{ const {data,error}=await p; if(error) throw error; return data; };
+async function vqMount(el){
+  const lid=el.dataset.vq, x=CONTENT[lid]; if(!x) return; const qs=vqList(x); await vqLoad(lid);
+  let P; try{ P=await vqPlayer(el,x.video_url); }catch(e){ toast(errMsg(e),"bad"); return; } if(!P) return;
+  const shown=new Set(); let last=P.time(), busyQ=false;
+  const iv=setInterval(()=>{ if(!document.body.contains(el)){ clearInterval(iv); P.destroy(); return; } if(busyQ) return; const t=P.time(), m=VQS[lid]||{};
+    vqBar(lid,P);
+    // سؤال إجباري لم يُجب عليه وتجاوزه المتدرّب بالتقديم: نعيده إلى موضع السؤال
+    const skip=qs.find(q=>q.req&&!m[q.qi]&&t>q.t+1.2&&!(last>=q.t-0.6&&last<=q.t+1.2));
+    const hit=skip||qs.find(q=>!shown.has(q.qi)&&!m[q.qi]&&last<q.t&&t>=q.t&&t-q.t<3);
+    last=t; if(!hit) return;
+    busyQ=true; P.pause(); if(skip){ P.seek(hit.t); last=hit.t; } shown.add(hit.qi);
+    setTimeout(()=>vqAsk(lid,hit,P,(rewind)=>{ busyQ=false; last=P.time(); vqBar(lid,P); if(!rewind&&!(VQS[lid]||{})[hit.qi]&&hit.req) return; P.play(); }),skip?350:0);
+  },300);
+}
+new MutationObserver(()=>{ document.querySelectorAll("[data-vq]:not([data-vqm])").forEach(el=>{ el.dataset.vqm="1"; vqMount(el); }); }).observe(document.body,{childList:true,subtree:true});
