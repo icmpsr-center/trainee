@@ -51,3 +51,7 @@
 .vq-ed summary{cursor:pointer;list-style:none}.vq-stage{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:6px}
 .vq-qe{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px}.vq-oe{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 @media (max-width:560px){.vq-oe{grid-template-columns:1fr}}
+
+/* الكتالوج مخفي: لا روابط شراء أو تصفّح لدورات غير مشترك فيها */
+body.nocat :is(a[href="#catalog"],a[href="#cart"],a[href="#wish"],[data-wish],[data-cart],[data-buy],[data-free]){display:none!important}
+body.nocat .bnav{grid-template-columns:repeat(4,1fr)}

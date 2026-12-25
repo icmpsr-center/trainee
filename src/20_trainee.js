@@ -3,6 +3,8 @@ const TYPES={v:["فيديو","video"],f:["ملف PDF","file"],q:["اختبار",
 const KIND={video:"v",file:"f",quiz:"q",live:"l",assignment:"a",cards:"k",lecture:"m",link:"r"};
 const LECTURE_URL=id=>`https://icmpsr-center.github.io/smart-trainer/#tr-lesson-${id}`;
 let C=[], CI={}, LI={}, INS={}, EXAMS=[], PAY=[], REWARDS=[], CONTENT={}, REVIEWS={};
+let CATON=false; // كتالوج كل الدورات: مخفي ما لم يفعّله مدير المنصة
+const SHOP=["catalog","cart","checkout","wish"];
 let ME=null, S=null, READY=false, ROLE=null;
 const CART_KEY="icm_trainee_cart";
 const loadCart=()=>{ try{ return JSON.parse(localStorage.getItem(CART_KEY)||"[]"); }catch(e){ return []; } };
@@ -18,6 +20,7 @@ async function loadCatalog(){
   ]);
   INS={}; (ins||[]).forEach(i=>INS[i.id]={n:i.full_name||"مدرّب المركز",t:i.title||"",b:i.bio||"",ph:i.photo_url});
   REVIEWS={}; (rv||[]).forEach(r=>(REVIEWS[r.course_id]=REVIEWS[r.course_id]||[]).push([r.author_name,r.stars,r.body]));
+  CATON=!!(await q(sb.from("app_settings").select("value").eq("key","tr_catalog").maybeSingle()).catch(()=>null))?.value?.on; document.body.classList.toggle("nocat",!CATON);
   CMEG=(await q(sb.rpc("tr_cme_global")).catch(()=>true))!==false; await cmeTexts();
   LI={};
   C=cs.map(c=>{
@@ -128,6 +131,7 @@ function shell(route,body,anim){
 function moreMenu(){ modal(`<div class="row"><h2>القائمة</h2><span class="sp"></span><button class="ib" data-close aria-label="إغلاق">${ico("x")}</button></div>${NAV.map(([g,items])=>`<div class="navg">${g}</div><div class="grid g2" style="gap:6px">`+items.map(([r,ic,t])=>`<a class="nl" href="#${r}" data-close>${ico(ic)}${t}</a>`).join("")+"</div>").join("")}<a class="nl" href="#cart" data-close>${ico("cart")}السلة${S.cart.length?` · ${AR(S.cart.length)}`:""}</a>${STANDALONE()?"":`<button class="btn gold" style="width:100%;margin-top:14px" data-act="install">${ico("dl")}ثبّت التطبيق على جهازك</button>`}<button class="btn ghost" style="width:100%;margin-top:10px" data-act="logout">${ico("out")}تسجيل الخروج</button>`); }
 
 /* ============ views ============ */
+const NOCRS="لا توجد دورات في حسابك بعد. يضيفك المركز إلى دورتك، ثم تظهر هنا تلقائياً.";
 function pendingTasks(){ return C.flatMap(c=>enrolled(c.id)?c.L.filter(l=>l.ty==="a"&&!S.subs[l.id]):[]); }
 function liveList(){ return C.flatMap(c=>enrolled(c.id)?c.L.filter(l=>l.ty==="l"&&l.at):[]).sort((a,b)=>a.at-b.at); }
 const liveState=l=>{ const n=NOW(); if(n<l.at) return "soon"; if(n<l.at+l.len*6e4) return "now"; return "past"; };
@@ -145,7 +149,7 @@ function vHome(){
   const rec=C.filter(x=>!enrolled(x.id)).slice(0,3);
   return `<section class="hero"><div class="row" style="align-items:center;gap:18px">
    <div style="flex:1 1 320px"><p class="muted sm">أهلاً بك</p><h1 style="color:#fff">${esc(S.user.name)}</h1>
-   ${c?`<p class="muted" style="margin-top:6px">تابع من حيث توقفت: <b style="color:#fff">${esc(ll.t)}</b> في «${esc(c.t)}»</p><div class="row" style="margin-top:14px"><a class="btn gold" href="#learn-${c.id}-${ll.id}">${ico("play")}استمر في التعلم</a><a class="btn ghost" style="color:#fff;border-color:#ffffff40;background:transparent" href="#catalog">تصفّح الدورات</a></div>`:`<p class="muted" style="margin-top:6px">ابدأ دورتك الأولى من الكتالوج.</p><a class="btn gold" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`}</div>
+   ${c?`<p class="muted" style="margin-top:6px">تابع من حيث توقفت: <b style="color:#fff">${esc(ll.t)}</b> في «${esc(c.t)}»</p><div class="row" style="margin-top:14px"><a class="btn gold" href="#learn-${c.id}-${ll.id}">${ico("play")}استمر في التعلم</a><a class="btn ghost" style="color:#fff;border-color:#ffffff40;background:transparent" href="#catalog">تصفّح الدورات</a></div>`:`<p class="muted" style="margin-top:6px">${CATON?"ابدأ دورتك الأولى من الكتالوج.":NOCRS}</p><a class="btn gold" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`}</div>
    <div class="row" style="gap:14px">${c?`<div class="ring" style="--p:${prog(c.id)}"><b>${AR(prog(c.id))}%</b></div>`:""}<div><div class="row" style="gap:6px;color:var(--gold)">${ico("flame")}<b style="font-size:22px">${AR(streak())}</b></div><span class="muted sm">أيام متتالية</span></div><div><div class="row" style="gap:6px;color:var(--gold)">${ico("trophy")}<b style="font-size:22px">${AR(lv.lv)}</b></div><span class="muted sm">المستوى${lv.name?" · "+esc(lv.name):""}</span></div>${XPC.on!==false?`<a href="#xp" style="color:inherit"><div class="ring" style="--p:${Math.min(100,todayN()/(+XPC.daily||3)*100)}"><b>${AR(Math.min(todayN(),+XPC.daily||3))}/${AR(+XPC.daily||3)}</b></div><span class="muted sm">هدف اليوم</span></a>`:""}</div>
   </div></section>${XPC.on!==false&&streak()>0&&!todayN()?`<div class="box" style="margin-top:12px;border-color:var(--gold)"><p class="sm">${ico("flame")} لديك <b>${AR(streak())}</b> أيام متتالية من التعلّم. أكمل درساً واحداً اليوم لتحافظ على سلسلتك.</p></div>`:""}
   <div class="grid g4" style="margin-top:16px">
@@ -168,7 +172,7 @@ function vMy(){
   const ids=Object.keys(S.en); const f=ids.filter(k=>(myTab==="all"||(myTab==="done"?prog(k)===100:prog(k)<100))&&CI[k].t.includes(myQ));
   return `<div class="ph"><div><h1>دوراتي</h1><p>${AR(ids.length)} دورات مسجّلة</p></div><a class="btn gold" href="#catalog">${ico("grid")}تصفّح المزيد</a></div>
   <div class="row" style="margin-bottom:16px"><div class="chips">${[["all","الكل",ids.length],["prog","قيد التعلّم",ids.filter(k=>prog(k)<100).length],["done","مكتملة",ids.filter(k=>prog(k)===100).length]].map(([k,t,n])=>`<button class="chip ${myTab===k?"on":""}" data-mytab="${k}">${t} · ${AR(n)}</button>`).join("")}</div><span class="sp"></span><input type="search" id="myq" placeholder="ابحث في دوراتك" value="${esc(myQ)}" style="max-width:280px" aria-label="ابحث في دوراتك"></div>
-  ${f.length?`<div class="grid g3">${f.map(k=>ccard(CI[k])).join("")}</div>`:empty("book",ids.length?"لا توجد دورات هنا":"لم تسجّل في أي دورة بعد","",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`)}`;
+  ${f.length?`<div class="grid g3">${f.map(k=>ccard(CI[k])).join("")}</div>`:empty("book",ids.length?"لا توجد دورات هنا":"لم تسجّل في أي دورة بعد",ids.length||CATON?"":NOCRS,`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`)}`;
 }
 let catQ="",catCat="الكل",catSort="new",catLvl="الكل";
 function vCatalog(){
@@ -184,7 +188,7 @@ function vCatalog(){
   ${f.length?`<div class="grid g3">${f.map(ccard).join("")}</div>`:empty("search","لا توجد نتائج","جرّب كلمة أخرى")}`:empty("grid","لا توجد دورات منشورة بعد","ستظهر هنا دورات المركز فور نشرها من المدربين")}`;
 }
 function vCourse(id){
-  const c=CI[id]; if(!c) return empty("info","الدورة غير موجودة أو لم تُنشر بعد","",`<a class="btn" style="margin-top:12px" href="#catalog">الكتالوج</a>`);
+  const c=CI[id]; if(!c) return empty("info",CATON?"الدورة غير موجودة أو لم تُنشر بعد":"هذه الدورة غير متاحة في حسابك",CATON?"":"تظهر لك الدورات التي أنت مشترك فيها فقط. للاشتراك تواصل مع إدارة المركز",`<a class="btn" style="margin-top:12px" href="#catalog">الكتالوج</a>`);
   const e=enrolled(id), ins=insOf(c), rv=REVIEWS[id]||[];
   const pending=S.orders.some(o=>o.status==="قيد المراجعة"&&o.items.includes(id));
   const X=cpTx("ar","med");
@@ -471,7 +475,7 @@ function vXP(){
 let chatWith=null;
 function vMessages(){
   const ins=[...new Set([...Object.keys(S.en).map(k=>CI[k].ins).filter(Boolean),...Object.keys(S.msgs)])].filter(i=>INS[i]);
-  if(!ins.length) return `<div class="ph"><div><h1>الرسائل</h1><p>تواصل مع مدربي دوراتك</p></div></div>`+empty("chat","لا محادثات بعد","سجّل في دورة لتتمكن من مراسلة مدربها",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`);
+  if(!ins.length) return `<div class="ph"><div><h1>الرسائل</h1><p>تواصل مع مدربي دوراتك</p></div></div>`+empty("chat","لا محادثات بعد","تظهر هنا محادثات مدربي الدورات المشترك فيها",`<a class="btn" style="margin-top:12px" href="#catalog">تصفّح الدورات</a>`);
   if(!chatWith||!ins.includes(chatWith)) chatWith=ins[0];
   const conv=S.msgs[chatWith]||[];
   return `<div class="ph"><div><h1>الرسائل</h1><p>تواصل مع مدربي دوراتك</p></div><button class="btn ghost sm" data-act="reloadmsg">${ico("chat")}تحديث</button></div>
@@ -658,6 +662,7 @@ function route(){ const h=decodeURIComponent(location.hash.slice(1))||"home"; le
 let lastKey="", AUTHMSG="";
 function render(){
   const {r,a,b}=route();
+  if(READY&&S&&!CATON&&SHOP.includes(r)){ location.replace("#my"); return; }
   if(!READY){ $("#app").innerHTML=`<div style="min-height:100vh;display:grid;place-items:center">${loading("جارٍ فتح بوابة المتدرّب…")}</div>`; return; }
   if(r.startsWith("verify-")){ const no=decodeURIComponent(r.slice(7)); location.replace("#verify"); setTimeout(()=>{ const i=$("#vern"); if(i){ i.value=no; $("#verf button")?.click(); } },60); return; }
   if(!S&&r==="verify"){ $("#app").innerHTML=`<main style="padding-top:40px">${vVerify()}<p class="foot"><a href="#home" style="color:var(--blue)">→ بوابة المتدرّب</a></p></main>`; return; }
